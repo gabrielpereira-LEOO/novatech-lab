@@ -1,0 +1,1362 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="NovaTech Lab: simulador didático da Leoo Personalization Academy para praticar templates, sitemap, campanhas e testes A/B dos Módulos 4 e 5.">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>NovaTech Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Open+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.8/handlebars.min.js"></script>
+<style>
+/* Layout: barra de marca fixa + abas; cada aba é uma bancada de trabalho em duas colunas (editor | resultado) que empilha no celular. */
+:root{
+  --bg:#f3f5f9; --surface:#ffffff; --surface-2:#eef2f7; --ink:#0d1322; --muted:#5a6370; --line:#dce2ea;
+  --accent:#17a1fa; --accent-ink:#0b6fb3; --accent-soft:#e3f3fe;
+  --brand:#000920; --brand-ink:#f4f7fb; --brand-muted:#9fb0c8;
+  --code-bg:#000920; --code-ink:#dce6f2; --code-line:#1b2a44;
+  --ok:#14804a; --ok-soft:#e2f5ea; --warn:#9a5b00; --warn-soft:#fdf1dc; --bad:#b4232c; --bad-soft:#fbe5e6;
+  --font-display:'Oswald','Arial Narrow',sans-serif; --font-body:'Open Sans',system-ui,-apple-system,'Segoe UI',sans-serif; --font-mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#060a14; --surface:#0d1424; --surface-2:#121b2f; --ink:#e7edf6; --muted:#97a4b8; --line:#1f2b42;
+  --accent:#17a1fa; --accent-ink:#5cc0ff; --accent-soft:#0c2742;
+  --brand:#000920; --brand-ink:#f4f7fb; --brand-muted:#9fb0c8;
+  --code-bg:#020611; --code-ink:#dce6f2; --code-line:#18243a;
+  --ok:#4fd08b; --ok-soft:#0d2a1c; --warn:#f2b54d; --warn-soft:#2c2108; --bad:#ff7d84; --bad-soft:#2e1013;
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#060a14; --surface:#0d1424; --surface-2:#121b2f; --ink:#e7edf6; --muted:#97a4b8; --line:#1f2b42;
+  --accent:#17a1fa; --accent-ink:#5cc0ff; --accent-soft:#0c2742;
+  --brand:#000920; --brand-ink:#f4f7fb; --brand-muted:#9fb0c8;
+  --code-bg:#020611; --code-ink:#dce6f2; --code-line:#18243a;
+  --ok:#4fd08b; --ok-soft:#0d2a1c; --warn:#f2b54d; --warn-soft:#2c2108; --bad:#ff7d84; --bad-soft:#2e1013;
+  color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:14px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--brand)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--brand);color:var(--brand-ink);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top-row{display:flex;align-items:center;gap:16px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand b{font-family:var(--font-display);font-weight:500;font-size:22px;letter-spacing:.5px;text-transform:uppercase}
+.brand b span{color:var(--accent)}
+.brand small{color:var(--brand-muted);font-size:12px}
+.disclaimer{margin-left:auto;font-size:12px;color:var(--brand-muted);border:1px solid #23324d;border-radius:999px;padding:3px 10px}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+nav.tabs a{color:var(--brand-muted);text-decoration:none;font-family:var(--font-display);text-transform:uppercase;letter-spacing:1px;font-size:14px;padding:9px 14px;border-bottom:3px solid transparent;white-space:nowrap}
+nav.tabs a:hover{color:var(--brand-ink)}
+nav.tabs a[aria-current="page"]{color:var(--brand-ink);border-bottom-color:var(--accent)}
+nav.tabs a .mod{font-family:var(--font-body);font-size:10px;letter-spacing:0;opacity:.7;margin-left:4px}
+main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px;max-width:1500px;margin:0 auto}
+h1,h2,h3{font-family:var(--font-display);font-weight:500;text-wrap:balance;margin:0}
+h1{font-size:26px;text-transform:uppercase;letter-spacing:.5px}
+h2{font-size:18px;text-transform:uppercase;letter-spacing:.6px}
+h3{font-size:15px;letter-spacing:.3px}
+p{margin:0}
+.lede{color:var(--muted);max-width:75ch;margin-top:4px}
+.view-head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.view-head .lede{flex:1 1 420px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.grid-site{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+@media (max-width:1100px){.grid-site{grid-template-columns:minmax(0,1fr) 320px} nav.tabs{flex-wrap:wrap;overflow:visible} nav.tabs a{padding:8px 10px;font-size:13px}}
+@media (max-width:880px){.grid2,.grid-site{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.panel-h{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.panel-h h2,.panel-h h3{margin-right:auto}
+.panel-b{padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.label{font-family:var(--font-display);text-transform:uppercase;letter-spacing:1px;font-size:11px;color:var(--muted)}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:13px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#00131f}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--bad)}
+.btn.danger.armed{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+select,input[type=text],input[type=number],textarea.plain{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 9px;min-width:0}
+input[type=text],textarea.plain{width:100%}
+textarea.plain{resize:vertical;min-height:84px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:6px 11px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent-ink)}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:13px}
+.switch input{width:34px;height:20px;appearance:none;background:var(--line);border-radius:999px;position:relative;cursor:pointer;transition:background .15s}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::after{transform:translateX(14px)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap;letter-spacing:.2px}
+.chip.draft{background:var(--surface-2);color:var(--muted)}
+.chip.testing{background:var(--warn-soft);color:var(--warn)}
+.chip.published{background:var(--ok-soft);color:var(--ok)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.info{background:var(--accent-soft);color:var(--accent-ink)}
+/* editor de código */
+.code-tabs{display:flex;gap:2px;background:var(--code-bg);padding:6px 6px 0;border-radius:var(--r) var(--r) 0 0;overflow-x:auto}
+.code-tabs button{background:transparent;border:0;color:#8da0bd;padding:7px 12px;font-family:var(--font-mono);font-size:12px;border-radius:6px 6px 0 0;cursor:pointer;white-space:nowrap}
+.code-tabs button[aria-selected="true"]{background:#0b1730;color:#fff}
+.code-tabs .lang{opacity:.6;margin-left:6px}
+textarea.code{display:block;width:100%;min-height:440px;background:#0b1730;color:var(--code-ink);border:0;border-radius:0 0 var(--r) var(--r);padding:14px 16px;font-family:var(--font-mono);font-size:13px;line-height:1.6;resize:vertical;tab-size:4;white-space:pre;overflow:auto}
+textarea.code.short{min-height:300px}
+.console{font-family:var(--font-mono);font-size:12px;border-radius:8px;padding:8px 10px;background:var(--surface-2);color:var(--muted);white-space:pre-wrap;word-break:break-word}
+.console.ok{background:var(--ok-soft);color:var(--ok)}
+.console.bad{background:var(--bad-soft);color:var(--bad)}
+pre.json{margin:0;font-family:var(--font-mono);font-size:12px;line-height:1.55;background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:10px 12px;overflow:auto;max-height:260px}
+/* navegador simulado */
+.browser{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.browser-bar{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.dots{display:flex;gap:5px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}
+.url{flex:1;min-width:0;font-family:var(--font-mono);font-size:12px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.url b{color:var(--ink);font-weight:600}
+.frame-wrap{display:flex;justify-content:center;background:repeating-linear-gradient(45deg,var(--surface-2) 0 10px,var(--bg) 10px 20px)}
+iframe.site{display:block;width:100%;height:640px;border:0;background:#fff;transition:width .2s}
+iframe.site.mobile{width:390px;max-width:100%}
+iframe.preview{display:block;width:100%;height:300px;border:0;border-radius:8px;background:#fff}
+/* depurador e event stream */
+.persona{display:flex;gap:12px;align-items:flex-start}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-family:var(--font-display);font-size:18px;color:#fff;flex:none}
+.attrs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.attrs span{font-size:11px;background:var(--surface-2);border-radius:6px;padding:2px 7px;color:var(--muted)}
+.dbg-camp{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.dbg-camp header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dbg-camp header b{margin-right:auto;font-size:13px}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.steps li{display:grid;grid-template-columns:18px 1fr;gap:6px;font-size:12px;line-height:1.45}
+.steps li i{font-style:normal;font-weight:700;text-align:center}
+.steps li.ok i{color:var(--ok)}.steps li.bad i{color:var(--bad)}.steps li.info i{color:var(--accent-ink)}.steps li.warn i{color:var(--warn)}
+.stream{list-style:none;margin:0;padding:0;max-height:280px;overflow:auto;display:flex;flex-direction:column;font-family:var(--font-mono);font-size:11.5px}
+.stream li{display:grid;grid-template-columns:62px 92px 1fr;gap:8px;padding:5px 2px;border-bottom:1px dashed var(--line)}
+.stream time{color:var(--muted);font-variant-numeric:tabular-nums}
+.stream .ty{font-weight:600}
+.ty.page{color:var(--accent-ink)}.ty.campaign{color:var(--ink)}.ty.impression{color:var(--ok)}.ty.click{color:var(--ok)}.ty.error{color:var(--bad)}.ty.warn{color:var(--warn)}.ty.control{color:var(--muted)}
+/* campanhas */
+.camp-layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:900px){.camp-layout{grid-template-columns:minmax(0,1fr)}}
+.camp-list{display:flex;flex-direction:column;gap:6px}
+.camp-item{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 12px;cursor:pointer}
+.camp-item[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.camp-item b{font-size:13px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:12px;font-weight:600}
+.field small{color:var(--muted);font-size:11px}
+.exp{border:1px solid var(--line);border-radius:8px;background:var(--surface-2);padding:12px;display:flex;flex-direction:column;gap:10px}
+.exp-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.exp-h input{flex:1 1 200px;font-weight:600}
+.rule{display:flex;flex-direction:column;gap:6px}
+.cond{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cond .join{width:104px;font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--accent-ink)}
+.cond .where{width:104px;font-family:var(--font-mono);font-size:12px;color:var(--muted);padding-left:10px}
+.icon-btn{border:0;background:transparent;cursor:pointer;color:var(--muted);font-size:16px;line-height:1;padding:4px 6px;border-radius:6px}
+.icon-btn:hover{color:var(--bad);background:var(--bad-soft)}
+/* tabelas */
+.tbl-wrap{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+table.t th{text-align:left;font-family:var(--font-display);font-weight:500;text-transform:uppercase;letter-spacing:.8px;font-size:11px;color:var(--muted);border-bottom:2px solid var(--line);padding:7px 8px}
+table.t td{border-bottom:1px solid var(--line);padding:7px 8px}
+table.t td.num,table.t th.num{text-align:right}
+.verdict{border-radius:8px;padding:10px 12px;font-weight:600}
+.verdict.ok{background:var(--ok-soft);color:var(--ok)}.verdict.warn{background:var(--warn-soft);color:var(--warn)}.verdict.bad{background:var(--bad-soft);color:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.kpi b{display:block;font-family:var(--font-display);font-size:24px;font-weight:500;font-variant-numeric:tabular-nums}
+.strip{width:100%;height:auto;display:block}
+/* tarefas */
+.tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px}
+.task-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.task-h h2{margin-right:auto}
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.checks li{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:13px}
+.checks li i{font-style:normal;font-weight:700;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px}
+.checks li.ok i{background:var(--ok-soft);color:var(--ok)}
+.checks li.bad i{background:var(--bad-soft);color:var(--bad)}
+.checks li small{display:block;color:var(--muted);font-size:12px}
+.guide{max-width:78ch;display:flex;flex-direction:column;gap:14px}
+.guide ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.guide code,.inline-code{font-family:var(--font-mono);font-size:12px;background:var(--surface-2);border-radius:4px;padding:1px 5px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--brand);color:var(--brand-ink);padding:9px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.hint{border-left:3px solid var(--accent);background:var(--accent-soft);color:var(--ink);border-radius:0 8px 8px 0;padding:9px 12px;font-size:13px}
+.start{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:820px){.start{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){.start{grid-template-columns:minmax(0,1fr)}}
+.start a{display:flex;gap:10px;align-items:flex-start;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface)}
+.start a:hover{border-color:var(--accent)}
+.start .n{font-family:var(--font-display);font-size:22px;line-height:1;color:var(--accent-ink)}
+.start b{display:block;font-size:13px}
+.start a span span{display:block;font-size:12px;color:var(--muted)}
+.dbg-summary{display:flex;flex-direction:column;gap:5px;font-size:12px;border-top:1px dashed var(--line);padding-top:10px}
+.dbg-summary div{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.err-box{border-radius:8px;padding:10px 12px;background:var(--bad-soft);color:var(--bad);font-size:13px;font-weight:600}
+.err-box small{display:block;font-family:var(--font-mono);font-weight:400;font-size:11px;opacity:.85;margin-top:4px;word-break:break-word}
+.task-links{display:flex;gap:6px;flex-wrap:wrap}
+.task-links a{font-size:12px;font-weight:600;text-decoration:none;color:var(--accent-ink);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.task-links a:hover{border-color:var(--accent)}
+.nav-badge{font-family:var(--font-body);font-size:10px;letter-spacing:0;background:#1b2a44;color:var(--brand-ink);border-radius:999px;padding:1px 7px;margin-left:6px}
+.nav-badge.done{background:var(--accent);color:#00131f}
+details.srv summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--accent-ink)}
+details.srv pre{margin-top:6px}
+.overridden{color:var(--warn)!important;font-weight:600}
+.linkish{border:0;background:transparent;color:var(--accent-ink);font-weight:600;cursor:pointer;padding:0;font-size:12px;text-decoration:underline}
+@media (max-width:700px){.top{position:static}.brand small{display:none}.disclaimer{font-size:11px;margin-left:0;padding:2px 8px}
+  iframe.site{height:480px} h1{font-size:22px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:600px){textarea.code{min-height:320px} iframe.site{height:520px} .disclaimer{margin-left:0}}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <div class="top-row">
+    <div class="brand"><b>NovaTech <span>Lab</span></b><small>Leoo Personalization Academy · Módulos 4 e 5</small></div>
+    <span class="disclaimer">Simulador didático. Não é o Marketing Cloud Personalization.</span>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Seções do laboratório">
+    <a href="#site">Site</a>
+    <a href="#template">Template<span class="mod">M4</span></a>
+    <a href="#sitemap">Sitemap<span class="mod">M4</span></a>
+    <a href="#campanhas">Campanhas<span class="mod">M5</span></a>
+    <a href="#regras">Regras globais<span class="mod">M5</span></a>
+    <a href="#ab">Teste A/B<span class="mod">M5</span></a>
+    <a href="#tarefas">Tarefas<span class="nav-badge" id="navBadge">0/4</span></a>
+    <a href="#guia">Guia</a>
+  </nav>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast" hidden></div>
+
+<!-- ====== Código inicial (estado de partida das Tarefas 8 a 11) ====== -->
+<script type="text/plain" id="starter-serverside">export class BannerNovaTech implements CampaignTemplateComponent {
+
+    @title("Título do banner")
+    @subtitle("Até 60 caracteres.")
+    headline: string = "Novidades da semana";
+
+    @title("Texto do botão")
+    ctaText: string = "Ver ofertas";
+
+    @title("Link do botão")
+    ctaUrl: string = "/ofertas";
+
+    run(context: CampaignComponentContext) {
+        const experienceName = context.experience.name;
+        return {};
+    }
+}</script>
+<script type="text/plain" id="starter-handlebars"><div class="evg-banner" id="evg-banner-novatech"
+    data-evg-campaign-id="{{campaign}}"
+    data-evg-experience-id="{{experience}}"
+    data-evg-user-group="{{userGroup}}">
+    <span class="evg-tag">{{experienceName}}</span>
+    <h2 class="evg-title">{{headline}}</h2>
+    {{#if ctaText}}
+        <a class="evg-cta" href="{{ctaUrl}}">{{ctaText}}</a>
+    {{/if}}
+</div></script>
+<script type="text/plain" id="starter-css">#evg-banner-novatech {
+    padding: 2rem;
+}</script>
+<script type="text/plain" id="starter-clientside">(function () {
+
+    function apply(context, template) {
+        const zone = SalesforceInteractions.mcis.getContentZoneSelector(context.contentZone);
+        return SalesforceInteractions.DisplayUtils
+            .pageElementLoaded(zone)
+            .then((element) => {
+                const html = template(context);
+                SalesforceInteractions.cashDom(element).html(html);
+            });
+    }
+
+    function reset(context, template) {
+        SalesforceInteractions.cashDom(
+            `[data-evg-campaign-id="${context.campaign}"]`
+        ).remove();
+    }
+
+    function control(context) {
+        const zone = SalesforceInteractions.mcis.getContentZoneSelector(context.contentZone);
+        return SalesforceInteractions.DisplayUtils
+            .pageElementLoaded(zone)
+            .then((element) => {
+                SalesforceInteractions.cashDom(element).attr({
+                    "data-evg-campaign-id": context.campaign,
+                    "data-evg-experience-id": context.experience,
+                    "data-evg-user-group": context.userGroup
+                });
+            });
+    }
+
+    registerTemplate({ apply, reset, control });
+})();</script>
+<script type="text/plain" id="starter-sitemap">const sitemap = {
+    pageTypes: [
+        {
+            name: "home",
+            isMatch: (url) => url === "/",
+            contentZones: [
+                { name: "heroBanner", selector: ".hero" },
+                { name: "home_destaques", selector: ".destaques" }
+            ]
+        },
+        {
+            name: "categoria",
+            isMatch: (url) => url.startsWith("/categoria/"),
+            contentZones: [
+                { name: "categoria_topo", selector: ".cat-banner" }
+            ]
+        },
+        {
+            name: "produto",
+            isMatch: (url) => url.startsWith("/produto/"),
+            contentZones: [
+                { name: "pdp_promo", selector: ".pdp-promo" }
+            ]
+        },
+        {
+            name: "carrinho",
+            isMatch: (url) => url === "/carrinho",
+            contentZones: [
+                { name: "carrinho_aviso", selector: ".cart-msg" }
+            ]
+        }
+    ]
+};</script>
+<script type="text/plain" id="promo-handlebars"><div class="bf-strip" data-evg-campaign-id="{{campaign}}" data-evg-experience-id="{{experience}}" data-evg-user-group="{{userGroup}}">
+    <strong>{{headline}}</strong> <span>{{ctaText}}</span>
+</div></script>
+
+<!-- ====== Runtime que roda dentro do site simulado (iframe) ====== -->
+<script type="text/plain" id="rt-runtime">(function () {
+  var P = window.__PAYLOAD;
+  function post(m) { m.lab = true; m.gen = P.gen; m.frame = P.frame; parent.postMessage(m, '*'); }
+  function wrap(els) {
+    var w = { length: els.length };
+    els.forEach(function (e, i) { w[i] = e; });
+    w.html = function (h) { if (h === undefined) return els[0] ? els[0].innerHTML : ''; els.forEach(function (e) { e.innerHTML = h; }); return w; };
+    w.append = function (h) { els.forEach(function (e) { e.insertAdjacentHTML('beforeend', h); }); return w; };
+    w.prepend = function (h) { els.forEach(function (e) { e.insertAdjacentHTML('afterbegin', h); }); return w; };
+    w.remove = function () { els.forEach(function (e) { e.remove(); }); return w; };
+    w.attr = function (a, v) { if (typeof a === 'string' && v === undefined) return els[0] ? els[0].getAttribute(a) : null; var o = typeof a === 'string' ? (function () { var x = {}; x[a] = v; return x; })() : a; els.forEach(function (e) { Object.keys(o).forEach(function (k) { e.setAttribute(k, o[k]); }); }); return w; };
+    w.removeAttr = function (a) { els.forEach(function (e) { e.removeAttribute(a); }); return w; };
+    w.addClass = function (c) { els.forEach(function (e) { e.classList.add(c); }); return w; };
+    w.removeClass = function (c) { els.forEach(function (e) { e.classList.remove(c); }); return w; };
+    w.on = function (ev, fn) { els.forEach(function (e) { e.addEventListener(ev, fn); }); return w; };
+    w.find = function (s) { var out = []; els.forEach(function (e) { out = out.concat(Array.prototype.slice.call(e.querySelectorAll(s))); }); return wrap(out); };
+    return w;
+  }
+  function cashDom(x) {
+    if (typeof x === 'string') { try { return wrap(Array.prototype.slice.call(document.querySelectorAll(x))); } catch (e) { return wrap([]); } }
+    if (x && x.nodeType === 1) return wrap([x]);
+    if (x && x.length !== undefined) return wrap(Array.prototype.slice.call(x));
+    return wrap([]);
+  }
+  function makeSI(zones, campaignId) {
+    function zoneSel(name) { if (zones === '*') return '.preview-zone'; return zones[name] || null; }
+    function loaded(sel, timeout) {
+      return new Promise(function (res, rej) {
+        if (!sel) { rej(new Error('a Content Zone não existe neste pageType')); return; }
+        var t0 = Date.now();
+        (function poll() {
+          var el = null; try { el = document.querySelector(sel); } catch (e) { rej(new Error('seletor inválido: ' + sel)); return; }
+          if (el) { res(el); return; }
+          if (Date.now() - t0 > (timeout || 1500)) { rej(new Error('o elemento "' + sel + '" não apareceu na página')); return; }
+          setTimeout(poll, 50);
+        })();
+      });
+    }
+    var DU = { pageElementLoaded: loaded, bind: function () { return DU; }, unbind: function () {} };
+    return {
+      mcis: { getContentZoneSelector: zoneSel },
+      getContentZoneSelector: zoneSel,
+      DisplayUtils: DU,
+      cashDom: cashDom,
+      log: function () { post({ kind: 'log', campaignId: campaignId, text: Array.prototype.join.call(arguments, ' ') }); }
+    };
+  }
+  function run(item, zones) {
+    var fns = null, SI = makeSI(zones, item.campaignId), warned = false;
+    var EV = new Proxy(SI, { get: function (t, k) { if (!warned) { warned = true; post({ kind: 'warn', campaignId: item.campaignId, text: 'O Clientside usa o namespace Evergage, que é legado. Em código novo, use SalesforceInteractions.' }); } return t[k]; } });
+    try { new Function('SalesforceInteractions', 'Evergage', 'registerTemplate', item.clientside)(SI, EV, function (o) { fns = o; }); }
+    catch (e) { post({ kind: 'error', campaignId: item.campaignId, text: 'Erro no Clientside: ' + e.message }); return null; }
+    if (!fns || typeof fns.apply !== 'function') { post({ kind: 'error', campaignId: item.campaignId, text: 'O Clientside não chamou registerTemplate({ apply, reset, control }).' }); return null; }
+    var compiled, tpl;
+    try { compiled = Handlebars.compile(item.hbs); compiled(item.context); tpl = function (c) { return compiled(c); }; }
+    catch (e) { var L = String(e.message).split('\n'); post({ kind: 'error', campaignId: item.campaignId, text: 'Erro no Handlebars: ' + L[0] + (L.length > 1 ? ' ' + L[L.length - 1] : '') }); return { fns: fns, tpl: null, item: item }; }
+    var isControl = item.group === 'control', fn = isControl ? fns.control : fns.apply, r;
+    try { r = fn ? fn(item.context, tpl) : undefined; }
+    catch (e) { post({ kind: 'error', campaignId: item.campaignId, text: 'Erro ao executar ' + (isControl ? 'control' : 'apply') + ': ' + e.message }); return { fns: fns, tpl: tpl, item: item }; }
+    var isPromise = r && typeof r.then === 'function';
+    Promise.resolve(r).then(function () {
+      var el = null; try { el = document.querySelector('[data-evg-campaign-id="' + item.campaignId + '"]'); } catch (e) {}
+      post({ kind: 'impression', campaignId: item.campaignId, group: isControl ? 'control' : 'test', tracked: !!el, promise: isPromise });
+    }).catch(function (e) { post({ kind: 'error', campaignId: item.campaignId, text: (isControl ? 'control' : 'apply') + ' não concluiu: ' + e.message }); });
+    return { fns: fns, tpl: tpl, item: item };
+  }
+  var current = null;
+  if (P.mode === 'site') { P.items.forEach(function (it) { run(it, P.zones); }); }
+  else if (P.items[0]) { current = run(P.items[0], '*'); }
+  window.addEventListener('message', function (ev) {
+    var d = ev.data; if (!d || d.lab !== 'rerender') return;
+    P.gen = d.payload.gen;
+    if (typeof d.css === 'string') document.getElementById('tplcss').textContent = d.css;
+    if (current && current.fns && typeof current.fns.reset === 'function' && current.tpl) {
+      try { current.fns.reset(current.item.context, current.tpl); } catch (e) { post({ kind: 'error', text: 'Erro no reset: ' + e.message }); }
+    }
+    current = d.payload.items[0] ? run(d.payload.items[0], '*') : null;
+  });
+  document.addEventListener('click', function (e) {
+    var evg = e.target.closest('[data-evg-campaign-id]'), a = e.target.closest('a');
+    if (evg && evg.getAttribute('data-evg-user-group') !== 'Control') post({ kind: 'click', campaignId: evg.getAttribute('data-evg-campaign-id'), text: a ? a.textContent.trim() : '' });
+    if (a) { e.preventDefault(); var h = a.getAttribute('href') || ''; if (!evg && h.charAt(0) === '/') post({ kind: 'nav', url: h }); }
+  });
+})();</script>
+
+<script>
+/* ================= Dados fixos do cenário ================= */
+const LS_KEY = 'novatech-lab-v1';
+const HB_URL = 'https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.8/handlebars.min.js';
+const SEGMENTS = ['Geek entusiasta', 'Compra corporativa', 'Presente', 'Visitante recorrente'];
+const PERSONAS = {
+  gabriel: { nome: 'Gabriel', perfil: 'Geek entusiasta', cor: '#0b6fb3', segments: ['Geek entusiasta', 'Visitante recorrente'], attrs: { visitas: 6, 'PDPs por sessão': 5, 'afinidade': 'Fones › Over-ear' } },
+  renata: { nome: 'Renata', perfil: 'Compradora corporativa', cor: '#6a4bc4', segments: ['Compra corporativa'], attrs: { visitas: 3, 'ticket médio': 'R$ 4.800', 'pediu NF': 'sim' } },
+  tati: { nome: 'Tati', perfil: 'Presente para outra pessoa', cor: '#c4532b', segments: ['Presente'], attrs: { visitas: 1, 'buscou': '"presente"', 'carrinho': 'aberto' } },
+  anon: { nome: 'Anônimo', perfil: 'Primeira visita, sem dados', cor: '#5a6370', segments: [], attrs: { visitas: 1 } }
+};
+const PAGES = [
+  { url: '/', label: 'Início' },
+  { url: '/categoria/fones', label: 'Categoria · Fones' },
+  { url: '/produto/fone-nt200', label: 'Produto · Fone NT-200' },
+  { url: '/carrinho', label: 'Carrinho' }
+];
+const JOINS = ['AND', 'OR', 'AND NOT'];
+const FIELDS = { segment: 'Segmento', pageType: 'pageType', device: 'Dispositivo' };
+const SYS_KEYS = ['campaign', 'experience', 'userGroup', 'contentZone'];
+const TRUE_RATE = { control: 0.012, variation: 0.015 };
+
+const txt = id => document.getElementById(id).textContent;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = p => p + Math.random().toString(36).slice(2, 8);
+const clone = o => JSON.parse(JSON.stringify(o));
+
+function initialState() {
+  return {
+    v: 1,
+    aluno: '',
+    template: {
+      serverside: txt('starter-serverside'), handlebars: txt('starter-handlebars'), css: txt('starter-css'), clientside: txt('starter-clientside'),
+      zones: ['hero_banner', 'home_destaques', 'pdp_promo'],
+      previewPersona: 'gabriel', previewValues: {}
+    },
+    sitemap: txt('starter-sitemap'),
+    campaigns: [
+      {
+        id: 'c-home', name: 'Home por persona', status: 'Draft', priority: 1, templated: true,
+        experiences: [
+          { id: 'e-geek', name: 'Geek', zone: 'hero_banner', values: { headline: 'Lançamento NT-200: specs completas e review', ctaText: 'Ver specs', ctaUrl: '/produto/fone-nt200' },
+            rule: [{ field: 'segment', op: 'is', value: 'Geek entusiasta' }, { join: 'AND', field: 'pageType', op: 'is', value: 'home' }] },
+          { id: 'e-corp', name: 'Corporativo', zone: 'hero_banner', values: { headline: 'Compra em volume, com nota fiscal e prazo garantido', ctaText: 'Pedir orçamento', ctaUrl: '/corporativo' },
+            rule: [{ field: 'segment', op: 'is', value: 'Compra corporativa' }, { join: 'AND', field: 'pageType', op: 'is', value: 'home' }] },
+          { id: 'e-presente', name: 'Presente', zone: 'hero_banner', values: { headline: 'Não sabe o que dar? Veja kits prontos para presente', ctaText: 'Ver kits', ctaUrl: '/kits' },
+            rule: [{ field: 'segment', op: 'is', value: 'Presente' }, { join: 'AND NOT', field: 'pageType', op: 'is', value: 'home' }] }
+        ]
+      },
+      {
+        id: 'c-frete', name: 'Faixa de frete grátis', status: 'Published', priority: 2, templated: false,
+        experiences: [
+          { id: 'e-frete', name: 'Todos', zone: 'home_destaques', values: { headline: 'Frete grátis acima de R$ 299', ctaText: 'em todo o Brasil' },
+            rule: [{ field: 'pageType', op: 'is', value: 'home' }] }
+        ]
+      }
+    ],
+    global: { freqEnabled: false, freqMax: 3 },
+    abtest: { enabled: false, campaignId: 'c-home', controlPct: 50, n: 50 },
+    reports: { t8: '', t9: '', t10: '', t11: '' },
+    visitor: { persona: 'gabriel', device: 'desktop', url: '/', testMode: false, seed: 1 },
+    ui: { introHidden: false }
+  };
+}
+
+let S = load();
+const RT = { overrides: {}, imp: {}, stream: [], gen: 0, lastDecision: null, renders: {}, previewGen: 0, previewErr: null, sims: [], repeat: null, view: 'site', selCamp: null, codeTab: 'serverside', armed: null };
+
+function load() {
+  try { const raw = localStorage.getItem(LS_KEY); if (raw) { const o = JSON.parse(raw); if (o && o.v === 1) return Object.assign(initialState(), o); } } catch (e) {}
+  return initialState();
+}
+let saveT = null;
+function save() { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} updateNavBadge(); }, 300); }
+function updateNavBadge() { const el = document.getElementById('navBadge'); if (!el) return; let n = 0; try { n = TASKS.filter(t => t[6]().every(c => c.ok)).length; } catch (e) {} el.textContent = n + '/4'; el.className = 'nav-badge' + (n === 4 ? ' done' : ''); }
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2200); }
+
+/* ================= Serverside: TypeScript simplificado ================= */
+let serverCache = { src: null, out: null };
+function compileServer(src) {
+  if (serverCache.src === src) return serverCache.out;
+  const out = { ok: false, fields: [], error: null, Cls: null, className: null };
+  try {
+    const m = src.match(/class\s+(\w+)/);
+    if (!m) throw new Error('Não encontrei "class NomeDoTemplate". O Serverside precisa declarar uma classe.');
+    out.className = m[1];
+    const lines = src.split('\n'); const js = []; let depth = 0; let pending = {};
+    for (const raw of lines) {
+      const line = raw.trim(); let outLine = raw;
+      if (depth === 1) {
+        let d;
+        if ((d = line.match(/^@title\(\s*(["'`])(.*)\1\s*\)/))) { pending.title = d[2]; outLine = ''; }
+        else if ((d = line.match(/^@subtitle\(\s*(["'`])(.*)\1\s*\)/))) { pending.subtitle = d[2]; outLine = ''; }
+        else if (line.startsWith('@')) { outLine = ''; }
+        else if ((d = line.match(/^(\w+)\s*(?::\s*[^=;(]+?)?\s*=\s*(.+?);?\s*$/)) && !/^(run|constructor)\b/.test(line)) {
+          out.fields.push({ name: d[1], title: pending.title || d[1], subtitle: pending.subtitle || '' });
+          outLine = raw.replace(/^(\s*)(\w+)\s*:\s*[^=;(]+?\s*=/, '$1$2 =');
+          pending = {};
+        } else if (line && !line.startsWith('//')) { pending = {}; }
+      }
+      outLine = outLine
+        .replace(/\bexport\s+(default\s+)?/g, '')
+        .replace(/\bimplements\s+[\w.,\s]+(?=\{)/g, '')
+        .replace(/\b(const|let|var)\s+(\w+)\s*:\s*[^=;\n]+?=/g, '$1 $2 =')
+        .replace(/\(\s*(\w+)\s*:\s*[\w.<>\[\]| ]+\s*\)/g, '($1)')
+        .replace(/\)\s*:\s*[\w.<>\[\]| ]+\s*\{/g, ') {')
+        .replace(/\s+as\s+[\w.<>\[\]]+/g, '');
+      js.push(outLine);
+      for (const ch of raw) { if (ch === '{') depth++; else if (ch === '}') depth--; }
+    }
+    out.Cls = new Function(js.join('\n') + '\n;return ' + out.className + ';')();
+    const inst = new out.Cls();
+    out.fields.forEach(f => { f.def = inst[f.name]; });
+    out.ok = true;
+  } catch (e) { out.error = e.message; }
+  serverCache = { src, out };
+  return out;
+}
+function runServer(values, serverCtx, sys) {
+  const comp = compileServer(S.template.serverside);
+  if (!comp.ok) return { ok: false, error: 'Serverside não compila: ' + comp.error, ctx: null };
+  try {
+    const inst = new comp.Cls();
+    comp.fields.forEach(f => {
+      const v = values && values[f.name];
+      if (v !== undefined && v !== '') inst[f.name] = typeof f.def === 'number' ? Number(v) : (typeof f.def === 'boolean' ? v === 'true' || v === true : v);
+    });
+    const fieldVals = {}; comp.fields.forEach(f => { fieldVals[f.name] = inst[f.name]; });
+    const ret = typeof inst.run === 'function' ? (inst.run(serverCtx) || {}) : {};
+    if (typeof ret !== 'object') throw new Error('run() precisa devolver um objeto.');
+    return { ok: true, ctx: Object.assign({}, fieldVals, ret, sys), fromRun: Object.keys(ret), fields: Object.keys(fieldVals) };
+  } catch (e) { return { ok: false, error: 'Erro ao executar o Serverside: ' + e.message, ctx: null }; }
+}
+function serverCtxFor(personaKey, camp, exp, pageType, url, device) {
+  const p = PERSONAS[personaKey];
+  return { campaign: { id: camp.id, name: camp.name }, experience: { id: exp.id, name: exp.name }, user: { segments: p.segments.slice(), attributes: Object.assign({}, p.attrs) }, page: { type: pageType, url }, device };
+}
+function hbsVars(src) {
+  const set = new Set(); const re = /{{\s*([#^\/!]?)\s*([\w.]+)?(?:\s+([\w.]+))?[^}]*}}/g; let m;
+  while ((m = re.exec(src))) {
+    const pre = m[1], a = m[2], b = m[3];
+    if (pre === '/' || pre === '!') continue;
+    if (pre === '#' || pre === '^') { if (b && ['if', 'unless', 'each', 'with'].includes(a)) set.add(b.split('.')[0]); continue; }
+    if (a && !['else', 'this'].includes(a) && !b) set.add(a.split('.')[0]);
+  }
+  return [...set];
+}
+function friendlyHbs(msg) {
+  const m = String(msg); const line = (m.match(/line (\d+)/) || [])[1]; let tip;
+  if (/'EQUALS'|'INVALID'/.test(m) && /{{[^}]*(==|!=|&&|\|\||\s<\s|\s>\s|>=|<=)[^}]*}}/.test(S.template.handlebars)) tip = 'O Handlebars não compara valores (==, ===, !=, &&). Faça a comparação no Serverside e entregue um valor pronto, ou um verdadeiro/falso para usar no {{#if}}.';
+  else if (/'INVALID'|SEXPR/.test(m)) tip = 'O Handlebars não executa JavaScript dentro de {{ }}. Use só o nome da variável, como {{headline}}. A lógica fica no Serverside.';
+  else if (/doesn't match|'EOF'/.test(m)) tip = 'Algum bloco ficou aberto ou fechado errado. Todo {{#if x}} precisa de um {{/if}}.';
+  else tip = 'Erro de sintaxe no Handlebars.';
+  return (line ? 'Linha ' + line + ': ' : '') + tip;
+}
+function humanize(text) { const t = String(text || ''); return t.indexOf('Erro no Handlebars') === 0 ? friendlyHbs(t) : t; }
+function hbsError(src) { try { if (window.Handlebars) Handlebars.precompile(src); return null; } catch (e) { const L = String(e.message).split('\n'); return L[0] + (L.length > 1 ? ' ' + L[L.length - 1] : ''); } }
+
+/* ================= Sitemap ================= */
+let smCache = { src: null, out: null };
+function evalSitemap() {
+  if (smCache.src === S.sitemap) return smCache.out;
+  let out;
+  try {
+    const sm = new Function(S.sitemap + '\n;return (typeof sitemap !== "undefined") ? sitemap : null;')();
+    if (!sm || !Array.isArray(sm.pageTypes)) throw new Error('declare const sitemap = { pageTypes: [ ... ] }.');
+    out = { ok: true, sm };
+  } catch (e) { out = { ok: false, error: e.message }; }
+  smCache = { src: S.sitemap, out };
+  return out;
+}
+function pageTypeFor(url) {
+  const r = evalSitemap(); if (!r.ok) return null;
+  for (const pt of r.sm.pageTypes) { try { if (pt.isMatch && pt.isMatch(url)) return pt; } catch (e) {} }
+  return null;
+}
+function allSitemapZones() {
+  const r = evalSitemap(); if (!r.ok) return [];
+  const out = []; r.sm.pageTypes.forEach(pt => (pt.contentZones || []).forEach(z => out.push({ pageType: pt.name, name: z.name, selector: z.selector })));
+  return out;
+}
+
+/* ================= Motor de campanhas ================= */
+function condText(c) { return `${FIELDS[c.field]} ${c.op === 'is' ? 'é' : 'não é'} ${c.value}`; }
+function evalCond(c, ctx) {
+  let v;
+  if (c.field === 'segment') v = ctx.segments.includes(c.value);
+  else if (c.field === 'pageType') v = ctx.pageType === c.value;
+  else v = ctx.device === c.value;
+  return c.op === 'is' ? v : !v;
+}
+function evalRule(rule, ctx) {
+  if (!rule.length) return { v: true, txt: 'sem condições (todos)' };
+  let acc = null; const parts = [];
+  rule.forEach((c, i) => {
+    const r = evalCond(c, ctx);
+    parts.push((i ? c.join + ' ' : '') + '(' + condText(c) + ' ' + (r ? '✓' : '✗') + ')');
+    if (i === 0) acc = r; else if (c.join === 'AND') acc = acc && r; else if (c.join === 'OR') acc = acc || r; else acc = acc && !r;
+  });
+  return { v: acc, txt: parts.join(' ') + ' = ' + (acc ? '✓' : '✗') };
+}
+function hash100(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return Math.abs(h) % 100; }
+function impKey(campId) { return S.visitor.persona + '#' + S.visitor.seed + '#' + campId; }
+
+function decide(v) {
+  v = v || S.visitor;
+  const p = PERSONAS[v.persona]; const pt = pageTypeFor(v.url);
+  const zonesMap = {}; if (pt) (pt.contentZones || []).forEach(z => { zonesMap[z.name] = z.selector; });
+  const ctx = { segments: p.segments, pageType: pt ? pt.name : null, device: v.device };
+  const results = [];
+  for (const camp of S.campaigns) {
+    const r = { camp, steps: [], pass: false, exp: null, zone: null, group: 'test' };
+    const st = camp.status;
+    if (st === 'Published') r.steps.push(['ok', 'Status Published: no ar.']);
+    else if (st === 'Testing' && v.testMode) r.steps.push(['ok', 'Status Testing: visível porque o modo teste está ligado.']);
+    else if (st === 'Testing') { r.steps.push(['bad', 'Status Testing: só aparece com o modo teste ligado.']); results.push(r); continue; }
+    else { r.steps.push(['bad', 'Status Draft: rascunho, ninguém vê.']); results.push(r); continue; }
+    let chosen = null;
+    camp.experiences.forEach(e => { const ev = evalRule(e.rule, ctx); r.steps.push([ev.v ? 'ok' : 'bad', `Experiência “${e.name}”: ${ev.txt}`]); if (ev.v && !chosen) chosen = e; });
+    if (!chosen) { r.steps.push(['bad', 'Nenhuma experiência elegível para este visitante nesta página.']); results.push(r); continue; }
+    r.exp = chosen;
+    if (!pt) { r.steps.push(['bad', 'Nenhum pageType do sitemap reconheceu esta página.']); results.push(r); continue; }
+    if (!zonesMap[chosen.zone]) { r.steps.push(['bad', `Content Zone “${chosen.zone}” não está declarada no pageType “${pt.name}”.`]); results.push(r); continue; }
+    r.zone = chosen.zone; r.steps.push(['ok', `Content Zone “${chosen.zone}” → ${zonesMap[chosen.zone]}`]);
+    if (S.global.freqEnabled) {
+      const n = RT.imp[impKey(camp.id)] || 0;
+      if (n >= S.global.freqMax) { r.steps.push(['bad', `Limite de frequência atingido: ${n}/${S.global.freqMax} impressões nesta sessão.`]); results.push(r); continue; }
+      r.steps.push(['ok', `Frequência: ${n}/${S.global.freqMax} impressões nesta sessão.`]);
+    }
+    if (S.abtest.enabled && S.abtest.campaignId === camp.id) {
+      const h = hash100(v.persona + '#' + v.seed + '#' + camp.id);
+      r.group = h < S.abtest.controlPct ? 'control' : 'test';
+      r.steps.push(['info', `Teste A/B: visitante sorteado para o grupo ${r.group === 'control' ? 'Controle (control() roda, nada aparece)' : 'Teste (apply() roda)'}.`]);
+    }
+    r.pass = true; results.push(r);
+  }
+  const byZone = {};
+  results.filter(r => r.pass).sort((a, b) => a.camp.priority - b.camp.priority).forEach(r => {
+    if (byZone[r.zone]) { r.pass = false; r.steps.push(['bad', `Perdeu a zona para “${byZone[r.zone].camp.name}”, que tem prioridade ${byZone[r.zone].camp.priority} (menor número ganha).`]); }
+    else byZone[r.zone] = r;
+  });
+  return { pt, zonesMap, results, ctx };
+}
+
+function buildItem(r, v) {
+  const camp = r.camp, exp = r.exp;
+  const sys = { campaign: camp.id, experience: exp.id, userGroup: r.group === 'control' ? 'Control' : 'Default', contentZone: r.zone };
+  if (!camp.templated) {
+    return { campaignId: camp.id, campaignName: camp.name, experienceId: exp.id, group: r.group, context: Object.assign({}, exp.values, sys), hbs: txt('promo-handlebars'), clientside: txt('starter-clientside') };
+  }
+  const sr = runServer(exp.values, serverCtxFor(v.persona, camp, exp, r.zone && RT.lastPt, v.url, v.device), sys);
+  if (!sr.ok) return { error: sr.error, campaignId: camp.id };
+  const overrides = (sr.fromRun || []).filter(k => exp.values[k] !== undefined && exp.values[k] !== '' && String(sr.ctx[k]) !== String(exp.values[k]));
+  return { campaignId: camp.id, campaignName: camp.name, experienceId: exp.id, expName: exp.name, overrides, group: r.group, context: sr.ctx, hbs: S.template.handlebars, clientside: S.template.clientside };
+}
+
+/* ================= Site simulado ================= */
+const SITE_CSS = `*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#18202e;background:#fafbfd;font-size:15px;line-height:1.5}
+a{color:inherit}.nt-top{display:flex;align-items:center;gap:24px;padding:14px 28px;background:#fff;border-bottom:1px solid #e6e9ef;flex-wrap:wrap}
+.nt-logo{font-weight:800;font-size:20px;letter-spacing:-.5px;text-decoration:none}.nt-logo span{color:#ff6a3d}
+.nt-nav{display:flex;gap:18px;font-size:14px;flex-wrap:wrap}.nt-nav a{text-decoration:none;color:#4a5363}.nt-nav a:hover{color:#18202e}
+.nt-cart{margin-left:auto;font-size:13px;background:#18202e;color:#fff;border-radius:999px;padding:6px 14px;text-decoration:none}
+.wrap{padding:24px 28px;display:flex;flex-direction:column;gap:24px;max-width:1100px;margin:0 auto}
+.hero{min-height:200px;border-radius:16px;background:linear-gradient(120deg,#e9eef6,#f6f2ec);padding:32px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.hero h1{margin:0;font-size:30px;letter-spacing:-.6px}.hero p{margin:0;color:#4a5363}
+.sec-t{margin:0;font-size:18px}.destaques{min-height:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #e6e9ef;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;text-decoration:none}
+.thumb{height:110px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:700;letter-spacing:1px;color:#fff}
+.card b{font-size:14px}.price{color:#ff6a3d;font-weight:700}
+.cat-banner,.pdp-promo,.cart-msg{min-height:10px}
+.pdp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}.pdp .thumb{height:300px;font-size:16px}
+.specs{margin:0;padding-left:18px;color:#4a5363}.buy{background:#ff6a3d;color:#fff;border:0;border-radius:10px;padding:12px 20px;font-weight:700;font-size:15px;align-self:flex-start}
+.cart-line{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e6e9ef;border-radius:12px;padding:14px 18px}
+.bf-strip{background:#18202e;color:#fff;border-radius:10px;padding:10px 16px;font-size:14px}.bf-strip span{opacity:.75}
+footer{padding:28px;color:#8a93a3;font-size:12px;text-align:center}
+@media (max-width:600px){.wrap{padding:16px}.hero{padding:22px}.hero h1{font-size:24px}.pdp{grid-template-columns:1fr}.nt-top{padding:12px 16px;gap:12px}}`;
+const PRODUCTS = [
+  ['Fone NT-200', 'R$ 899', '#2b3a55', 'OVER-EAR'], ['Smartwatch Pulse', 'R$ 1.299', '#0f766e', 'WATCH'],
+  ['Teclado K7 Mecânico', 'R$ 649', '#7c3aed', 'K7'], ['Carregador Duo 65W', 'R$ 229', '#b45309', '65W']
+];
+function siteBody(url) {
+  const top = `<header class="nt-top"><a class="nt-logo" href="/">Nova<span>Tech</span></a><nav class="nt-nav"><a href="/">Início</a><a href="/categoria/fones">Fones</a><a href="/produto/fone-nt200">Fone NT-200</a></nav><a class="nt-cart" href="/carrinho">Carrinho (1)</a></header>`;
+  const cards = PRODUCTS.map(p => `<a class="card" href="/produto/fone-nt200"><div class="thumb" style="background:${p[2]}">${p[3]}</div><b>${p[0]}</b><span class="price">${p[1]}</span></a>`).join('');
+  let main;
+  if (url === '/') main = `<section class="hero"><h1>Tecnologia que acompanha você</h1><p>Fones, relógios e acessórios com entrega para todo o Brasil.</p></section><div class="destaques"></div><h2 class="sec-t">Mais vendidos</h2><div class="grid">${cards}</div>`;
+  else if (url.startsWith('/categoria/')) main = `<h1 style="margin:0;font-size:26px">Fones de ouvido</h1><div class="cat-banner"></div><div class="grid">${cards}${cards}</div>`;
+  else if (url.startsWith('/produto/')) main = `<div class="pdp"><div class="thumb" style="background:#2b3a55">OVER-EAR</div><div style="display:flex;flex-direction:column;gap:12px"><h1 style="margin:0;font-size:26px">Fone NT-200</h1><span class="price" style="font-size:22px">R$ 899</span><ul class="specs"><li>Cancelamento de ruído ativo</li><li>40 h de bateria</li><li>Bluetooth 5.3, multiponto</li></ul><div class="pdp-promo"></div><button class="buy">Adicionar ao carrinho</button></div></div>`;
+  else if (url === '/carrinho') main = `<h1 style="margin:0;font-size:26px">Seu carrinho</h1><div class="cart-msg"></div><div class="cart-line"><span>Fone NT-200 · 1 un.</span><b>R$ 899</b></div><button class="buy">Finalizar compra</button>`;
+  else main = `<h1 style="margin:0;font-size:24px">Página não encontrada</h1><p>Esta página não existe no site de prática.</p>`;
+  return top + `<main class="wrap">${main}</main><footer>NovaTech · site fictício de prática da Leoo Personalization Academy</footer>`;
+}
+function frameDoc(body, css, payload) {
+  const safe = s => String(s).replace(/<\/(script|style)/gi, '<\\/$1');
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>${SITE_CSS}</style><style id="tplcss">${safe(css)}</style><script src="${HB_URL}"><\/script></head><body>${body}<script>window.__PAYLOAD=${safe(JSON.stringify(payload))};<\/script><script>${txt('rt-runtime')}<\/script></body></html>`;
+}
+
+function logEv(type, text) {
+  const d = new Date(); const t = d.toTimeString().slice(0, 8);
+  RT.stream.unshift({ t, type, text }); RT.stream = RT.stream.slice(0, 120);
+  const el = document.getElementById('stream'); if (el) el.innerHTML = streamHTML();
+}
+function streamHTML() {
+  if (!RT.stream.length) return '<li><span></span><span></span><span class="muted">Nenhum evento ainda. Navegue pelo site.</span></li>';
+  const lbl = { page: 'Page view', campaign: 'Campanha', impression: 'Impressão', click: 'Clique', error: 'Erro', warn: 'Aviso', control: 'Controle' };
+  return RT.stream.map(e => `<li><time>${e.t}</time><span class="ty ${e.type}">${lbl[e.type] || e.type}</span><span>${esc(e.text)}</span></li>`).join('');
+}
+
+function loadSite() {
+  const v = S.visitor;
+  const dec = decide(v); RT.lastDecision = dec; RT.lastPt = dec.pt ? dec.pt.name : null; RT.renders = {}; RT.overrides = {};
+  RT.gen++;
+  logEv('page', `${PERSONAS[v.persona].nome} abriu ${v.url} · pageType: ${dec.pt ? dec.pt.name : 'nenhum'} · ${v.device}`);
+  const items = [];
+  dec.results.filter(r => r.pass).forEach(r => {
+    const it = buildItem(r, v);
+    if (it.error) { RT.renders[r.camp.id] = { state: 'error', text: it.error }; logEv('error', `${r.camp.name}: ${it.error}`); return; }
+    items.push(it); RT.renders[r.camp.id] = { state: 'pending' };
+    RT.overrides[r.camp.id] = it.overrides && it.overrides.length ? it.overrides : null;
+    if (RT.overrides[r.camp.id]) logEv('warn', `${r.camp.name}: o run() devolve ${it.overrides.join(', ')}, que substitui o que foi preenchido na experiência “${r.exp.name}”.`);
+    logEv('campaign', `${r.camp.name} retornou a experiência “${r.exp.name}” (${r.group === 'control' ? 'Controle' : 'Teste'})`);
+  });
+  const fr = document.getElementById('siteFrame');
+  if (fr) fr.srcdoc = frameDoc(siteBody(v.url), S.template.css, { gen: RT.gen, frame: 'site', mode: 'site', zones: dec.zonesMap, items });
+  renderDebugger();
+}
+
+window.addEventListener('message', ev => {
+  const d = ev.data; if (!d || d.lab !== true) return;
+  if (d.frame === 'preview') { onPreviewMsg(d); return; }
+  if (d.gen !== RT.gen) return;
+  const camp = S.campaigns.find(c => c.id === d.campaignId); const name = camp ? camp.name : 'Template';
+  if (d.kind === 'nav') { S.visitor.url = d.url; save(); syncSiteToolbar(); loadSite(); return; }
+  if (d.kind === 'impression') {
+    RT.imp[impKey(d.campaignId)] = (RT.imp[impKey(d.campaignId)] || 0) + 1;
+    RT.renders[d.campaignId] = { state: d.group === 'control' ? 'control' : (d.tracked ? 'ok' : 'untracked'), promise: d.promise };
+    if (d.group === 'control') logEv('control', `${name}: control() concluiu. Impressão do grupo Controle registrada, nada exibido.`);
+    else if (d.tracked) logEv('impression', `${name}: banner exibido e impressão registrada.`);
+    else logEv('warn', `${name}: apply concluiu, mas não há elemento com data-evg-campaign-id na página. A impressão não seria atribuída à campanha.`);
+    if (!d.promise) logEv('warn', `${name}: ${d.group === 'control' ? 'control' : 'apply'} não devolveu uma Promise. A impressão pode ser contada antes do banner aparecer.`);
+  } else if (d.kind === 'error') { RT.renders[d.campaignId] = { state: 'error', text: humanize(d.text) }; logEv('error', `${name}: ${humanize(d.text)}`); }
+  else if (d.kind === 'warn') logEv('warn', `${name}: ${d.text}`);
+  else if (d.kind === 'click') logEv('click', `${name}: clique${d.text ? ' em “' + d.text + '”' : ''}.`);
+  else if (d.kind === 'log') logEv('warn', `${name} (log): ${d.text}`);
+  renderDebugger();
+});
+
+/* ================= Views ================= */
+const app = document.getElementById('app');
+function setView() {
+  const h = (location.hash || '#site').slice(1);
+  RT.view = ['site', 'template', 'sitemap', 'campanhas', 'regras', 'ab', 'tarefas', 'guia'].includes(h) ? h : 'site';
+  document.querySelectorAll('#tabs a').forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + RT.view ? 'page' : 'false'));
+  render();
+}
+function render() {
+  const fn = { site: viewSite, template: viewTemplate, sitemap: viewSitemap, campanhas: viewCampaigns, regras: viewGlobal, ab: viewAB, tarefas: viewTasks, guia: viewGuide }[RT.view];
+  fn();
+}
+
+/* ---------- Site ---------- */
+function personaOptions(sel) { return Object.entries(PERSONAS).map(([k, p]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${p.nome} · ${p.perfil}</option>`).join(''); }
+function viewSite() {
+  const v = S.visitor;
+  app.innerHTML = `
+  <div class="view-head"><div><h1>Site da NovaTech</h1><p class="lede">Escolha quem está visitando e navegue. O depurador mostra, para cada campanha, por que ela apareceu ou não. O Event Stream registra tudo o que o site enviou.</p></div></div>
+  ${startPanel()}
+  <div class="grid-site">
+    <div class="stack">
+      <div class="panel"><div class="panel-b"><div class="row">
+        <label class="label" for="vPersona">Visitante</label><select id="vPersona" data-act="persona">${personaOptions(v.persona)}</select>
+        <label class="label" for="vPage">Página</label><select id="vPage" data-act="page">${PAGES.map(p => `<option value="${p.url}" ${p.url === v.url ? 'selected' : ''}>${p.label}</option>`).join('')}</select>
+        <span class="seg" role="group" aria-label="Dispositivo"><button data-act="device" data-v="desktop" aria-pressed="${v.device === 'desktop'}">Desktop</button><button data-act="device" data-v="mobile" aria-pressed="${v.device === 'mobile'}">Celular</button></span>
+        <label class="switch"><input type="checkbox" id="vTest" data-act="testmode" ${v.testMode ? 'checked' : ''}>Modo teste</label>
+      </div><div class="row">
+        <button class="btn" data-act="reload">Recarregar página</button>
+        <button class="btn" data-act="newvisitor" title="Simula outro cookie: o sorteio do teste A/B muda">Novo cookie</button>
+        <button class="btn ghost" data-act="resetfreq">Zerar contagem de frequência</button>
+      </div><div class="dbg-summary" id="dbgSummary"></div></div></div>
+      <div class="browser"><div class="browser-bar"><span class="dots"><i></i><i></i><i></i></span><span class="url" id="urlBar">https://<b>novatech-demo.leoo.com.br</b>${esc(v.url)}</span></div>
+        <div class="frame-wrap"><iframe id="siteFrame" class="site ${v.device === 'mobile' ? 'mobile' : ''}" title="Site simulado da NovaTech" sandbox="allow-scripts"></iframe></div></div>
+    </div>
+    <div class="stack">
+      <div class="panel"><div class="panel-h"><h3>Perfil do visitante</h3><span class="chip info">simulado</span></div><div class="panel-b" id="personaCard"></div></div>
+      <div class="panel" id="dbgPanel"><div class="panel-h"><h3>Depurador de campanhas</h3></div><div class="panel-b" id="dbg"></div></div>
+      <div class="panel"><div class="panel-h"><h3>Event Stream</h3><button class="btn ghost small" data-act="clearstream">Limpar</button></div><div class="panel-b" style="padding-top:6px"><ul class="stream" id="stream">${streamHTML()}</ul></div></div>
+    </div>
+  </div>`;
+  renderPersona(); loadSite();
+}
+function startPanel() {
+  if (S.ui && S.ui.introHidden) return '';
+  return `<div class="panel" style="margin-bottom:16px"><div class="panel-h"><h2>Comece por aqui</h2><button class="btn ghost" data-act="hideintro">Esconder</button></div><div class="panel-b"><div class="start">
+    <a href="#tarefas"><span class="n">1</span><span><b>Leia a tarefa</b><span>A aba Tarefas tem o enunciado e os critérios de aceite. Comece pela Tarefa 8.</span></span></a>
+    <a href="#template"><span class="n">2</span><span><b>Corrija e construa</b><span>Módulo 4: Template e Sitemap. Módulo 5: Campanhas, Regras globais e Teste A/B.</span></span></a>
+    <a href="#site"><span class="n">3</span><span><b>Teste no site</b><span>Troque o visitante e leia o resultado logo abaixo dos controles.</span></span></a>
+    <a href="#tarefas"><span class="n">4</span><span><b>Entregue</b><span>Com os critérios verdes, escreva o relatório e copie a entrega.</span></span></a>
+  </div><p class="small muted">Seu trabalho fica salvo neste navegador. Se trocar de computador, ele não vai junto.</p></div></div>`;
+}
+function pillFor(r) {
+  const rd = RT.renders[r.camp.id];
+  if (!r.pass) return '<span class="chip bad">Não exibida</span>';
+  if (!rd || rd.state === 'pending') return '<span class="chip info">Renderizando…</span>';
+  if (rd.state === 'ok') return '<span class="chip ok">Exibida</span>';
+  if (rd.state === 'control') return '<span class="chip warn">Grupo controle</span>';
+  if (rd.state === 'untracked') return '<span class="chip warn">Exibida sem medição</span>';
+  return '<span class="chip bad">Erro</span>';
+}
+function renderPersona() {
+  const el = document.getElementById('personaCard'); if (!el) return;
+  const p = PERSONAS[S.visitor.persona];
+  el.innerHTML = `<div class="persona"><div class="avatar" style="background:${p.cor}">${p.nome[0]}</div><div><b>${p.nome}</b><div class="muted small">${p.perfil}</div>
+    <div class="attrs">${p.segments.length ? p.segments.map(s => `<span style="color:var(--accent-ink)">segmento: ${esc(s)}</span>`).join('') : '<span>sem segmentos</span>'}${Object.entries(p.attrs).map(([k, x]) => `<span>${esc(k)}: ${esc(x)}</span>`).join('')}</div></div></div>
+    <p class="small muted">Os segmentos vêm prontos do Módulo 3. No MCP real, eles podem levar até 30 min para popular.</p>`;
+}
+function syncSiteToolbar() {
+  const pg = document.getElementById('vPage'); if (pg) pg.value = S.visitor.url;
+  const ub = document.getElementById('urlBar'); if (ub) ub.innerHTML = `https://<b>novatech-demo.leoo.com.br</b>${esc(S.visitor.url)}`;
+}
+function renderDebugger() {
+  const el = document.getElementById('dbg'); if (!el || !RT.lastDecision) return;
+  const dec = RT.lastDecision;
+  const sum = document.getElementById('dbgSummary');
+  if (sum) sum.innerHTML = `<div><span class="label">Resultado para ${esc(PERSONAS[S.visitor.persona].nome)} nesta página</span><button class="linkish" data-act="godbg">ver passo a passo</button></div>` + dec.results.map(r => {
+    const rd = RT.renders[r.camp.id]; let why = '';
+    if (!r.pass) { const bads = r.steps.filter(s => s[0] === 'bad'); why = bads.length ? bads[bads.length - 1][1] : ''; }
+    else if (rd && rd.state === 'error') why = rd.text;
+    else if (rd && rd.state === 'control') why = 'Visitante no grupo controle do teste A/B. Use “Novo cookie” para sortear de novo.';
+    else if (RT.overrides[r.camp.id]) why = 'Atenção: o run() substitui ' + RT.overrides[r.camp.id].join(', ') + ' preenchido na campanha.';
+    return `<div><b>${esc(r.camp.name)}</b>${pillFor(r)}${why ? `<span class="muted">${esc(why)}</span>` : ''}</div>`;
+  }).join('');
+  el.innerHTML = `<p class="small muted">Página <span class="inline-code">${esc(S.visitor.url)}</span> · pageType <span class="inline-code">${dec.pt ? esc(dec.pt.name) : 'nenhum'}</span></p>` + dec.results.map(r => {
+    const rd = RT.renders[r.camp.id]; const pill = pillFor(r);
+    const steps = r.steps.slice();
+    if (r.pass && RT.overrides[r.camp.id]) steps.push(['warn', `Conteúdo: o run() devolve ${RT.overrides[r.camp.id].join(', ')}, que substitui o que foi preenchido nesta experiência.`]);
+    if (r.pass && rd) {
+      if (rd.state === 'ok') steps.push(['ok', 'Render: apply concluiu e a impressão foi registrada.']);
+      else if (rd.state === 'control') steps.push(['info', 'Render: control concluiu. Nada foi exibido.']);
+      else if (rd.state === 'untracked') steps.push(['warn', 'Render: o banner apareceu, mas sem data-evg-campaign-id no HTML. A impressão não seria atribuída.']);
+      else if (rd.state === 'error') steps.push(['bad', 'Render: ' + rd.text]);
+    }
+    const ic = { ok: '✓', bad: '✗', info: '•', warn: '!' };
+    return `<div class="dbg-camp"><header><b>${esc(r.camp.name)}</b><span class="chip ${r.camp.status.toLowerCase()}">${r.camp.status}</span>${pill}</header><ul class="steps">${steps.map(s => `<li class="${s[0]}"><i>${ic[s[0]]}</i><span>${esc(s[1])}</span></li>`).join('')}</ul></div>`;
+  }).join('');
+}
+
+/* ---------- Template ---------- */
+const CODE_TABS = [['serverside', 'Serverside', 'TypeScript'], ['handlebars', 'Handlebars', 'HTML'], ['css', 'CSS', 'CSS'], ['clientside', 'Clientside', 'JavaScript'], ['zones', 'Content Zones', 'lista']];
+function viewTemplate() {
+  const t = S.template;
+  app.innerHTML = `
+  <div class="view-head"><div><h1>Template · Banner NovaTech</h1><p class="lede">As quatro abas de um web template. Cada propriedade do Serverside vira um campo; só chega ao navegador o que estiver no context. A pré-visualização roda o Clientside de verdade: a cada alteração, o reset antigo roda antes do novo apply.</p></div></div>
+  <div class="grid2">
+    <div class="stack">
+      <div>
+        <div class="code-tabs" role="tablist">${CODE_TABS.map(([k, n, l]) => `<button role="tab" data-act="codetab" data-v="${k}" aria-selected="${RT.codeTab === k}">${n}<span class="lang">${l}</span></button>`).join('')}</div>
+        <div id="codeArea"></div>
+      </div>
+      <div class="console" id="tplConsole">…</div>
+      <div class="row"><button class="btn danger ghost ${RT.armed === 'tab' ? 'armed' : ''}" data-act="restoretab" id="restoreTabBtn">Restaurar o código inicial desta aba</button></div>
+    </div>
+    <div class="stack">
+      <div class="panel"><div class="panel-h"><h3>Pré-visualização do editor</h3><label class="label" for="pvPersona">Perfil</label><select id="pvPersona" data-act="pvpersona">${personaOptions(t.previewPersona)}</select></div>
+        <div class="panel-b"><div id="pvErr" class="err-box" hidden></div><iframe id="pvFrame" class="preview" title="Pré-visualização do template" sandbox="allow-scripts"></iframe>
+        <p class="small muted">No site, o template só aparece dentro de uma campanha publicada.</p></div></div>
+      <div class="panel"><div class="panel-h"><h3>Campos no editor da campanha</h3></div><div class="panel-b"><div class="fields" id="pvFields"></div></div></div>
+      <div class="panel"><div class="panel-h"><h3>Inspetor do context</h3><span class="chip info">só no laboratório</span></div><div class="panel-b" id="ctxInspector"></div></div>
+    </div>
+  </div>`;
+  renderCodeArea(); renderPvFields(); buildPreviewFrame();
+}
+function renderCodeArea() {
+  const area = document.getElementById('codeArea'); const t = S.template;
+  if (RT.codeTab === 'zones') {
+    area.innerHTML = `<div class="panel" style="border-radius:0 0 var(--r) var(--r)"><div class="panel-b">
+      <p class="small">Zonas que este template aceita. A campanha escolhe uma delas, e o nome precisa existir no sitemap do pageType da página.</p>
+      <div class="stack" id="zoneList" style="gap:6px">${t.zones.map((z, i) => `<div class="row"><input type="text" value="${esc(z)}" data-old="${esc(z)}" data-act="zone" data-i="${i}" aria-label="Nome da zona ${i + 1}" style="font-family:var(--font-mono);max-width:320px"><button class="icon-btn" data-act="zonedel" data-i="${i}" aria-label="Remover zona">×</button></div>`).join('')}</div>
+      <div><button class="btn" data-act="zoneadd">Adicionar zona</button></div></div></div>`;
+  } else {
+    area.innerHTML = `<textarea class="code" id="codeEd" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código ${RT.codeTab}">${esc(t[RT.codeTab])}</textarea>`;
+  }
+  updateConsole();
+}
+function updateConsole() {
+  const c = document.getElementById('tplConsole'); if (!c) return;
+  const comp = compileServer(S.template.serverside); const he = hbsError(S.template.handlebars);
+  const msgs = []; let bad = false;
+  if (!comp.ok) { msgs.push('Serverside: ' + comp.error); bad = true; } else msgs.push(`Serverside compilou · classe ${comp.className} · ${comp.fields.length} campo(s)`);
+  if (he) { msgs.push('Handlebars: ' + friendlyHbs(he)); bad = true; } else msgs.push('Handlebars sem erro de sintaxe');
+  if (RT.previewErr) { msgs.push('Pré-visualização: ' + humanize(RT.previewErr)); bad = true; }
+  c.className = 'console ' + (bad ? 'bad' : 'ok'); c.textContent = msgs.join('\n');
+  const pe = document.getElementById('pvErr');
+  if (pe) {
+    const main = !comp.ok ? ['O Serverside não compila.', comp.error] : he ? [friendlyHbs(he), he] : RT.previewErr ? [humanize(RT.previewErr), RT.previewErr !== humanize(RT.previewErr) ? RT.previewErr : ''] : null;
+    pe.hidden = !main; if (main) pe.innerHTML = esc(main[0]) + (main[1] ? `<small>${esc(main[1])}</small>` : '');
+  }
+}
+function renderPvFields() {
+  const el = document.getElementById('pvFields'); if (!el) return;
+  const comp = compileServer(S.template.serverside);
+  if (!comp.ok) { el.innerHTML = '<p class="small muted">Corrija o Serverside para ver os campos.</p>'; return; }
+  el.innerHTML = comp.fields.map(f => `<div class="field"><label for="pv_${f.name}">${esc(f.title)}</label><input type="text" id="pv_${f.name}" data-act="pvval" data-k="${f.name}" value="${esc(S.template.previewValues[f.name] ?? f.def ?? '')}">${f.subtitle ? `<small>${esc(f.subtitle)}</small>` : `<small class="inline-code" style="align-self:flex-start">${f.name}</small>`}</div>`).join('') || '<p class="small muted">Nenhuma propriedade declarada na classe.</p>';
+}
+function previewItem() {
+  const t = S.template; const pk = t.previewPersona;
+  const camp = { id: 'preview', name: 'Pré-visualização' }, exp = { id: 'preview-exp', name: 'Pré-visualização' };
+  const sys = { campaign: 'preview', experience: 'preview-exp', userGroup: 'Default', contentZone: t.zones[0] || 'preview' };
+  const sctx = serverCtxFor(pk, camp, exp, 'home', '/', 'desktop');
+  const sr = runServer(t.previewValues, sctx, sys); sr.serverCtx = sctx;
+  return { sr, item: sr.ok ? { campaignId: 'preview', experienceId: 'preview-exp', group: 'test', context: sr.ctx, hbs: t.handlebars, clientside: t.clientside } : null };
+}
+function buildPreviewFrame() {
+  const fr = document.getElementById('pvFrame'); if (!fr) return;
+  const { sr, item } = previewItem(); RT.previewGen++; RT.previewErr = sr.ok ? null : sr.error;
+  const body = `<div style="padding:16px;font-family:system-ui,sans-serif"><div class="preview-zone"></div></div>`;
+  fr.srcdoc = frameDoc(body, S.template.css, { gen: RT.previewGen, frame: 'preview', mode: 'preview', zones: '*', items: item ? [item] : [] });
+  renderInspector(sr); updateConsole();
+}
+let pvT = null;
+function refreshPreview() {
+  clearTimeout(pvT);
+  pvT = setTimeout(() => {
+    const fr = document.getElementById('pvFrame'); if (!fr || !fr.contentWindow) return;
+    const { sr, item } = previewItem(); RT.previewGen++; RT.previewErr = sr.ok ? null : sr.error;
+    fr.contentWindow.postMessage({ lab: 'rerender', css: S.template.css, payload: { gen: RT.previewGen, items: item ? [item] : [] } }, '*');
+    renderInspector(sr); updateConsole();
+  }, 350);
+}
+function onPreviewMsg(d) {
+  if (d.gen !== RT.previewGen) return;
+  if (d.kind === 'error') { RT.previewErr = d.text; updateConsole(); }
+  else if (d.kind === 'impression') { RT.previewErr = d.tracked ? null : 'o HTML gerado não tem data-evg-campaign-id; no site, a impressão não seria atribuída.'; updateConsole(); }
+  else if (d.kind === 'warn') { RT.previewErr = d.text; updateConsole(); }
+}
+function renderInspector(sr) {
+  const el = document.getElementById('ctxInspector'); if (!el) return;
+  if (!sr.ok) { el.innerHTML = `<div class="console bad">${esc(sr.error)}</div>`; return; }
+  const vars = hbsVars(S.template.handlebars);
+  const rows = vars.map(v => { const has = Object.prototype.hasOwnProperty.call(sr.ctx, v) && sr.ctx[v] !== undefined; return `<li class="${has ? 'ok' : 'bad'}"><i>${has ? '✓' : '✗'}</i><span><span class="inline-code">{{${esc(v)}}}</span> ${has ? 'está no context' : 'não está no context: vai renderizar vazio, sem erro'}</span></li>`; }).join('');
+  el.innerHTML = `<details class="srv" open><summary>1. O que o run(context) recebeu no servidor</summary><pre class="json">${esc(JSON.stringify(sr.serverCtx || {}, null, 2))}</pre><p class="small muted" style="margin-top:6px">Exemplo: <span class="inline-code">context.user.segments</span> traz os segmentos do visitante.</p></details>
+    <p class="small muted"><b>2. O que chegou ao navegador</b> (campos + retorno do run()) para ${PERSONAS[S.template.previewPersona].nome}:</p><pre class="json">${esc(JSON.stringify(sr.ctx, null, 2))}</pre>
+    <div><div class="label" style="margin-bottom:6px">Variáveis usadas no Handlebars</div><ul class="steps">${rows || '<li class="info"><i>•</i><span>Nenhuma variável encontrada.</span></li>'}</ul></div>`;
+}
+
+/* ---------- Sitemap ---------- */
+function viewSitemap() {
+  app.innerHTML = `
+  <div class="view-head"><div><h1>Sitemap</h1><p class="lede">O sitemap diz ao MCP que tipo de página o visitante está vendo e onde ficam as Content Zones. Cada zona tem um nome e um seletor CSS, dentro de um pageType. O nome é comparado letra por letra.</p></div></div>
+  <div class="grid2">
+    <div class="stack"><div><div class="code-tabs"><button aria-selected="true">sitemap.js<span class="lang">JavaScript simplificado</span></button></div>
+      <textarea class="code" id="smEd" spellcheck="false" autocapitalize="off" aria-label="Código do sitemap">${esc(S.sitemap)}</textarea></div>
+      <div class="console" id="smConsole"></div>
+      <div class="row"><button class="btn danger ghost ${RT.armed === 'sm' ? 'armed' : ''}" data-act="restoresm">${RT.armed === 'sm' ? 'Confirmar: voltar ao sitemap inicial' : 'Restaurar o sitemap inicial'}</button></div></div>
+    <div class="stack"><div class="panel"><div class="panel-h"><h3>Zonas declaradas</h3></div><div class="panel-b" id="smZones"></div></div>
+      <div class="hint">No MCP real, o sitemap é carregado pelo Salesforce Interactions SDK com <span class="inline-code">SalesforceInteractions.initSitemap()</span> e o <span class="inline-code">isMatch</span> costuma olhar <span class="inline-code">window.location</span>. Aqui, ele recebe a URL simulada.</div></div>
+  </div>`;
+  renderSmInfo();
+}
+function renderSmInfo() {
+  const c = document.getElementById('smConsole'), z = document.getElementById('smZones'); if (!c) return;
+  const r = evalSitemap();
+  if (!r.ok) { c.className = 'console bad'; c.textContent = 'Erro no sitemap: ' + r.error; z.innerHTML = ''; return; }
+  c.className = 'console ok'; c.textContent = `Sitemap válido · ${r.sm.pageTypes.length} pageType(s)`;
+  const tz = S.template.zones;
+  z.innerHTML = `<div class="tbl-wrap"><table class="t"><tr><th>pageType</th><th>Zona</th><th>Seletor</th><th>No template?</th></tr>${allSitemapZones().map(x => `<tr><td>${esc(x.pageType)}</td><td><span class="inline-code">${esc(x.name)}</span></td><td><span class="inline-code">${esc(x.selector)}</span></td><td>${tz.includes(x.name) ? '<span class="chip ok">sim</span>' : '<span class="chip draft">não</span>'}</td></tr>`).join('')}</table></div>
+  <p class="small muted">Página de teste por pageType: ${PAGES.map(p => { const pt = pageTypeFor(p.url); return `<span class="inline-code">${p.url}</span> → ${pt ? esc(pt.name) : 'nenhum'}`; }).join(' · ')}</p>`;
+}
+
+/* ---------- Campanhas ---------- */
+function viewCampaigns() {
+  if (!RT.selCamp || !S.campaigns.find(c => c.id === RT.selCamp)) RT.selCamp = S.campaigns[0] ? S.campaigns[0].id : null;
+  app.innerHTML = `
+  <div class="view-head"><div><h1>Campanhas</h1><p class="lede">Uma campanha junta template, segmento, Content Zone, regras e experiências. Cada experiência tem sua regra de targeting e seus textos. A primeira experiência cuja regra for verdadeira é a que o visitante recebe.</p></div>
+    <button class="btn primary" data-act="campadd">Nova campanha</button></div>
+  <div class="camp-layout"><div class="camp-list" id="campList"></div><div id="campEditor"></div></div>`;
+  renderCampList(); renderCampEditor();
+}
+function renderCampList() {
+  const el = document.getElementById('campList'); if (!el) return;
+  el.innerHTML = S.campaigns.map(c => `<button class="camp-item" data-act="campsel" data-id="${c.id}" aria-current="${c.id === RT.selCamp}"><b>${esc(c.name)}</b><span class="row"><span class="chip ${c.status.toLowerCase()}">${c.status}</span><span class="small muted">prioridade ${c.priority} · ${c.experiences.length} exp.</span></span></button>`).join('') || '<p class="muted">Nenhuma campanha.</p>';
+}
+function zoneOptions(sel, camp) {
+  const zs = camp.templated ? S.template.zones : [...new Set([...S.template.zones, ...allSitemapZones().map(z => z.name)])];
+  const list = zs.includes(sel) || !sel ? zs : [sel, ...zs];
+  return list.map(z => `<option value="${esc(z)}" ${z === sel ? 'selected' : ''}>${esc(z)}</option>`).join('');
+}
+function valueOptions(field, sel) {
+  let list = field === 'segment' ? SEGMENTS : field === 'device' ? ['desktop', 'mobile'] : (evalSitemap().ok ? evalSitemap().sm.pageTypes.map(p => p.name) : []);
+  if (sel && !list.includes(sel)) list = [sel, ...list];
+  return list.map(x => `<option value="${esc(x)}" ${x === sel ? 'selected' : ''}>${esc(x)}</option>`).join('');
+}
+function renderCampEditor() {
+  const el = document.getElementById('campEditor'); if (!el) return;
+  const c = S.campaigns.find(x => x.id === RT.selCamp);
+  if (!c) { el.innerHTML = '<div class="panel"><div class="panel-b muted">Crie uma campanha para começar.</div></div>'; return; }
+  const comp = compileServer(S.template.serverside);
+  const flds = c.templated ? (comp.ok ? comp.fields : []) : [{ name: 'headline', title: 'Texto principal' }, { name: 'ctaText', title: 'Texto de apoio' }];
+  const runKeys = c.templated ? (personaCtx('gabriel').fromRun || []) : [];
+  el.innerHTML = `<div class="panel"><div class="panel-h"><h2>${esc(c.name)}</h2>
+      <button class="btn danger ${RT.armed === c.id ? 'armed' : ''}" data-act="campdel" data-id="${c.id}">${RT.armed === c.id ? 'Confirmar exclusão' : 'Excluir'}</button></div>
+    <div class="panel-b">
+      <div class="fields">
+        <div class="field"><label for="cName">Nome</label><input type="text" id="cName" data-act="cfield" data-k="name" value="${esc(c.name)}"></div>
+        <div class="field"><label for="cStatus">Status</label><select id="cStatus" data-act="cfield" data-k="status">${['Draft', 'Testing', 'Published'].map(s => `<option ${s === c.status ? 'selected' : ''}>${s}</option>`).join('')}</select></div>
+        <div class="field"><label for="cPrio">Prioridade</label><input type="number" min="1" id="cPrio" data-act="cfield" data-k="priority" value="${c.priority}"><small>Menor número ganha a disputa por uma zona.</small></div>
+        <div class="field"><label>Template</label><input type="text" value="${c.templated ? 'Banner NovaTech (aba Template)' : 'Faixa simples (pronta)'}" disabled></div>
+      </div>
+      ${c.experiences.map((e, ei) => `
+      <div class="exp">
+        <div class="exp-h"><span class="label">Experiência ${ei + 1}</span><input type="text" aria-label="Nome da experiência" data-act="efield" data-e="${ei}" data-k="name" value="${esc(e.name)}">
+          <label class="label" for="ez${ei}">Zona</label><select id="ez${ei}" data-act="efield" data-e="${ei}" data-k="zone">${zoneOptions(e.zone, c)}</select>
+          <button class="icon-btn" data-act="expdel" data-e="${ei}" aria-label="Remover experiência">×</button></div>
+        <div><div class="label" style="margin-bottom:4px">Regra de targeting</div><div class="rule">
+          ${e.rule.map((r, ri) => `<div class="cond">
+            ${ri === 0 ? '<span class="where">ONDE</span>' : `<select class="join" aria-label="Operador" data-act="rfield" data-e="${ei}" data-r="${ri}" data-k="join">${JOINS.map(j => `<option ${j === r.join ? 'selected' : ''}>${j}</option>`).join('')}</select>`}
+            <select aria-label="Campo" data-act="rfield" data-e="${ei}" data-r="${ri}" data-k="field">${Object.entries(FIELDS).map(([k, n]) => `<option value="${k}" ${k === r.field ? 'selected' : ''}>${n}</option>`).join('')}</select>
+            <select aria-label="Comparação" data-act="rfield" data-e="${ei}" data-r="${ri}" data-k="op"><option value="is" ${r.op === 'is' ? 'selected' : ''}>é</option><option value="isnot" ${r.op === 'isnot' ? 'selected' : ''}>não é</option></select>
+            <select aria-label="Valor" data-act="rfield" data-e="${ei}" data-r="${ri}" data-k="value">${valueOptions(r.field, r.value)}</select>
+            <button class="icon-btn" data-act="conddel" data-e="${ei}" data-r="${ri}" aria-label="Remover condição">×</button></div>`).join('')}
+          <div><button class="btn ghost" data-act="condadd" data-e="${ei}">+ condição</button></div></div></div>
+        <div><div class="label" style="margin-bottom:4px">Conteúdo (campos do template)</div><div class="fields">
+          ${flds.map(f => `<div class="field"><label for="ev${ei}_${f.name}">${esc(f.title)}</label><input type="text" id="ev${ei}_${f.name}" data-act="evalue" data-e="${ei}" data-k="${f.name}" value="${esc(e.values[f.name] ?? '')}" placeholder="${esc(f.def ?? '')}">${runKeys.includes(f.name) ? '<small class="overridden">O run() do template devolve este campo e substitui o valor daqui.</small>' : ''}</div>`).join('') || '<p class="small muted">O Serverside não compila, então os campos não aparecem.</p>'}
+        </div></div>
+      </div>`).join('')}
+      <div class="row"><button class="btn" data-act="expadd">Adicionar experiência</button><a class="btn ghost" href="#site" style="text-decoration:none">Testar no site →</a></div>
+    </div></div>`;
+}
+
+/* ---------- Regras globais ---------- */
+function viewGlobal() {
+  const g = S.global;
+  const sorted = S.campaigns.slice().sort((a, b) => a.priority - b.priority);
+  app.innerHTML = `
+  <div class="view-head"><div><h1>Regras globais</h1><p class="lede">As regras da casa valem para todas as campanhas. Frequência limita quantas vezes a mesma pessoa vê uma campanha. Prioridade decide quem ganha quando duas campanhas disputam a mesma zona.</p></div></div>
+  <div class="grid2">
+    <div class="panel"><div class="panel-h"><h2>Frequência</h2></div><div class="panel-b">
+      <label class="switch"><input type="checkbox" id="gFreq" data-act="gfreq" ${g.freqEnabled ? 'checked' : ''}>Limitar impressões por visitante</label>
+      <div class="row"><label for="gMax">Máximo de</label><input type="number" id="gMax" min="1" max="20" data-act="gmax" value="${g.freqMax}" style="width:80px"><span>impressões por campanha, por visitante, nesta sessão.</span></div>
+      <p class="small muted">Teste no site: recarregue a página até passar do limite e veja o depurador. Use “Zerar contagem” para recomeçar. No MCP real, as opções de janela de tempo são mais completas; confira na ajuda oficial.</p>
+    </div></div>
+    <div class="panel"><div class="panel-h"><h2>Prioridade</h2></div><div class="panel-b">
+      <div class="tbl-wrap"><table class="t"><tr><th>Prioridade</th><th>Campanha</th><th>Status</th><th>Zonas usadas</th></tr>
+      ${sorted.map(c => `<tr><td><input type="number" min="1" aria-label="Prioridade de ${esc(c.name)}" data-act="gprio" data-id="${c.id}" value="${c.priority}" style="width:70px"></td><td>${esc(c.name)}</td><td><span class="chip ${c.status.toLowerCase()}">${c.status}</span></td><td>${[...new Set(c.experiences.map(e => e.zone))].map(z => `<span class="inline-code">${esc(z)}</span>`).join(' ')}</td></tr>`).join('')}</table></div>
+      <p class="small muted">Se duas campanhas publicadas querem a mesma zona na mesma página, só a de menor número aparece. A outra registra no depurador por que perdeu.</p>
+    </div></div>
+  </div>`;
+}
+
+/* ---------- Teste A/B ---------- */
+function phi(z) { const t = 1 / (1 + 0.2316419 * Math.abs(z)); const d = 0.3989423 * Math.exp(-z * z / 2); const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; }
+function zTest(n1, x1, n2, x2) {
+  const p1 = x1 / n1, p2 = x2 / n2, p = (x1 + x2) / (n1 + n2);
+  if (p === 0 || p === 1) return { p1, p2, pval: 1, uplift: 0 };
+  const se = Math.sqrt(p * (1 - p) * (1 / n1 + 1 / n2)); const z = (p2 - p1) / se;
+  return { p1, p2, pval: 2 * (1 - phi(Math.abs(z))), uplift: p1 > 0 ? (p2 - p1) / p1 : (p2 > 0 ? Infinity : 0) };
+}
+function binom(n, rate) { let x = 0; if (n > 3000) { const m = n * rate, sd = Math.sqrt(n * rate * (1 - rate)); let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.max(0, Math.round(m + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v))); } for (let i = 0; i < n; i++) if (Math.random() < rate) x++; return x; }
+function simOnce(n) { const xc = binom(n, TRUE_RATE.control), xv = binom(n, TRUE_RATE.variation); return Object.assign({ n, xc, xv }, zTest(n, xc, n, xv)); }
+function sampleSize(base, mde) { const p1 = base, p2 = base * (1 + mde), pb = (p1 + p2) / 2; const za = 1.959964, zb = 0.841621; return Math.ceil(Math.pow(za * Math.sqrt(2 * pb * (1 - pb)) + zb * Math.sqrt(p1 * (1 - p1) + p2 * (1 - p2)), 2) / Math.pow(p2 - p1, 2)); }
+const pct = (x, d = 2) => (x * 100).toFixed(d).replace('.', ',') + '%';
+const fmtN = n => n.toLocaleString('pt-BR');
+function viewAB() {
+  const a = S.abtest;
+  app.innerHTML = `
+  <div class="view-head"><div><h1>Teste A/B</h1><p class="lede">Metade dos visitantes elegíveis fica no Controle e vê a página de hoje; a outra metade vê o banner. O simulador sorteia visitantes com uma taxa de conversão real que você não conhece e mostra o que o teste enxergaria.</p></div></div>
+  <div class="grid2">
+    <div class="stack">
+      <div class="panel"><div class="panel-h"><h2>Configuração</h2></div><div class="panel-b">
+        <label class="switch"><input type="checkbox" id="abOn" data-act="abon" ${a.enabled ? 'checked' : ''}>Teste ativo na campanha</label>
+        <div class="fields">
+          <div class="field"><label for="abCamp">Campanha</label><select id="abCamp" data-act="abcamp">${S.campaigns.map(c => `<option value="${c.id}" ${c.id === a.campaignId ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></div>
+          <div class="field"><label for="abPct">Controle: <b id="abPctLbl">${a.controlPct}%</b> · Variação: <b id="abPctLbl2">${100 - a.controlPct}%</b></label><input type="range" id="abPct" min="0" max="100" step="5" data-act="abpct" value="${a.controlPct}"></div>
+          <div class="field"><label for="abN">Visitantes planejados por variação</label><input type="number" id="abN" min="10" step="10" data-act="abn" value="${a.n}"></div>
+        </div>
+        <p class="small muted">Com o teste ativo, o site sorteia cada visitante (pelo cookie) para Controle ou Variação. Troque o cookie na aba Site para ver os dois grupos.</p>
+      </div></div>
+      <div class="panel"><div class="panel-h"><h2>Rodar o teste</h2><button class="btn primary" data-act="absim">Simular ${fmtN(a.n)} por variação</button></div><div class="panel-b" id="abResult"><p class="muted small">Clique em simular. Cada rodada sorteia visitantes novos.</p></div></div>
+    </div>
+    <div class="stack">
+      <div class="panel"><div class="panel-h"><h2>O acaso em 30 rodadas</h2><button class="btn" data-act="abrepeat">Repetir 30 vezes</button></div><div class="panel-b" id="abRepeat"><p class="muted small">Rode o mesmo teste 30 vezes com o N planejado e veja quanto o resultado varia só por sorte. Depois, mude o N e compare.</p></div></div>
+      <div class="panel"><div class="panel-h"><h2>Quantos visitantes?</h2></div><div class="panel-b">
+        <div class="fields"><div class="field"><label for="ssBase">Conversão atual</label><input type="text" id="ssBase" value="1,2%" disabled><small>Número da NovaTech</small></div>
+          <div class="field"><label for="ssMde">Menor melhora que quero detectar</label><select id="ssMde" data-act="ssmde">${[10, 25, 50, 100].map(x => `<option value="${x}" ${x === 25 ? 'selected' : ''}>+${x}%</option>`).join('')}</select></div></div>
+        <div id="ssOut"></div>
+        <p class="small muted">O curso pede no mínimo 1.000 por variação para começar a comparar. Para detectar uma melhora pequena com confiança, a conta acima mostra que é preciso muito mais. Por isso o teste roda de 1 a 2 semanas e só para no N combinado.</p>
+      </div></div>
+    </div>
+  </div>`;
+  renderSS(); if (RT.sims.length) renderAbResult(); if (RT.repeat) renderRepeat();
+}
+function renderSS() { const el = document.getElementById('ssOut'); if (!el) return; const m = Number(document.getElementById('ssMde').value) / 100; const n = sampleSize(0.012, m); el.innerHTML = `<div class="kpis"><div class="kpi"><span class="label">Por variação</span><b>${fmtN(n)}</b></div><div class="kpi"><span class="label">Total do teste</span><b>${fmtN(n * 2)}</b></div><div class="kpi"><span class="label">Dias com ~15 mil visitas/mês</span><b>${fmtN(Math.ceil(n * 2 / 500))}</b></div></div><p class="small muted">Significância de 5% e poder de 80%, de 1,2% para ${pct(0.012 * (1 + m), 2)}.</p>`; }
+function verdictOf(r) {
+  if (r.n < 1000) return ['bad', `Amostra pequena (${fmtN(r.n)} por variação). Com 1,2% de conversão, cada grupo tem só umas ${Math.round(r.n * 0.012)} compras: uma a mais ou a menos muda tudo. Não decida com isso.`];
+  if (r.pval < 0.05) return ['ok', `Diferença estatisticamente significativa (p = ${r.pval.toFixed(3).replace('.', ',')}). Ainda confira se o teste cobriu um ciclo semanal inteiro.`];
+  return ['warn', `Inconclusivo (p = ${r.pval.toFixed(2).replace('.', ',')}). A diferença observada pode ser só acaso. Mantenha o teste até o N combinado.`];
+}
+function renderAbResult() {
+  const el = document.getElementById('abResult'); if (!el) return; const r = RT.sims[0]; const v = verdictOf(r);
+  el.innerHTML = `<div class="tbl-wrap"><table class="t"><tr><th>Grupo</th><th class="num">Visitantes</th><th class="num">Compras</th><th class="num">Conversão</th></tr>
+    <tr><td>Controle</td><td class="num">${fmtN(r.n)}</td><td class="num">${fmtN(r.xc)}</td><td class="num">${pct(r.p1)}</td></tr>
+    <tr><td>Variação</td><td class="num">${fmtN(r.n)}</td><td class="num">${fmtN(r.xv)}</td><td class="num">${pct(r.p2)}</td></tr></table></div>
+    <div class="kpis"><div class="kpi"><span class="label">Uplift observado</span><b>${isFinite(r.uplift) ? (r.uplift >= 0 ? '+' : '') + pct(r.uplift, 0) : 'indefinido'}</b></div><div class="kpi"><span class="label">p-valor</span><b>${r.pval.toFixed(3).replace('.', ',')}</b></div></div>
+    <div class="verdict ${v[0]}">${esc(v[1])}</div>
+    ${RT.sims.length > 1 ? `<p class="small muted">Rodadas anteriores (uplift): ${RT.sims.slice(1, 8).map(s => isFinite(s.uplift) ? (s.uplift >= 0 ? '+' : '') + pct(s.uplift, 0) : '—').join(' · ')}</p>` : ''}`;
+}
+function renderRepeat() {
+  const el = document.getElementById('abRepeat'); if (!el || !RT.repeat) return;
+  const runs = RT.repeat.runs, n = RT.repeat.n; const ups = runs.map(r => isFinite(r.uplift) ? r.uplift : 3);
+  const lo = Math.min(-1, ...ups), hi = Math.max(1.5, ...ups); const W = 560, H = 120, pad = 30;
+  const x = u => pad + (u - lo) / (hi - lo) * (W - pad * 2);
+  const sig = runs.filter(r => r.pval < 0.05).length;
+  const ticks = [-1, -0.5, 0, 0.5, 1, 1.5, 2, 3].filter(t => t >= lo && t <= hi);
+  const svg = `<svg class="strip" viewBox="0 0 ${W} ${H}" role="img" aria-label="Uplift observado em 30 rodadas"><line x1="${pad}" x2="${W - pad}" y1="70" y2="70" stroke="var(--line)" stroke-width="1"/>
+    ${ticks.map(t => `<line x1="${x(t)}" x2="${x(t)}" y1="66" y2="74" stroke="var(--muted)"/><text x="${x(t)}" y="92" font-size="11" text-anchor="middle" fill="var(--muted)">${t > 0 ? '+' : ''}${Math.round(t * 100)}%</text>`).join('')}
+    <line x1="${x(0.25)}" x2="${x(0.25)}" y1="22" y2="74" stroke="var(--accent)" stroke-dasharray="3 3"/><text x="${x(0.25)}" y="16" font-size="11" text-anchor="middle" fill="var(--accent-ink)">efeito real</text>
+    ${runs.map((r, i) => `<circle cx="${x(ups[i])}" cy="${54 - (i % 5) * 6}" r="4" fill="${r.pval < 0.05 ? 'var(--ok)' : 'var(--muted)'}" fill-opacity=".8"/>`).join('')}
+    <text x="${pad}" y="${H - 6}" font-size="11" fill="var(--muted)">uplift observado em cada rodada · verde = p &lt; 0,05</text></svg>`;
+  el.innerHTML = `${svg}<p class="small">Com <b>${fmtN(n)}</b> por variação, o uplift variou de <b>${pct(Math.min(...ups), 0)}</b> a <b>${pct(Math.max(...ups), 0)}</b>, e só <b>${sig} de 30</b> rodadas acharam diferença significativa. O efeito real da variação é +25% e não mudou entre as rodadas: o que mudou foi o acaso.</p>`;
+}
+
+/* ---------- Tarefas (critérios de aceite automáticos) ---------- */
+const MIN_REPORT = 80;
+function reportCheck(k) { const t = (S.reports[k] || '').trim(); return { ok: t.length >= MIN_REPORT, label: 'Relatório curto (3 a 5 linhas) escrito', detail: t.length >= MIN_REPORT ? `${t.length} caracteres` : `Escreva o que estava errado, por que quebrava e como corrigiu (${t.length}/${MIN_REPORT} caracteres).` }; }
+function personaCtx(pk) { const camp = { id: 'check', name: 'Verificação' }, exp = { id: 'check-exp', name: 'Verificação' }; return runServer({}, serverCtxFor(pk, camp, exp, 'home', '/', 'desktop'), { campaign: 'check', experience: 'check-exp', userGroup: 'Default', contentZone: 'check' }); }
+function checksT8() {
+  const out = []; const comp = compileServer(S.template.serverside);
+  const g = personaCtx('gabriel');
+  const keys = g.ok ? Object.keys(g.ctx).filter(k => !SYS_KEYS.includes(k)) : [];
+  out.push({ ok: g.ok && keys.length >= 4, label: 'Serverside entrega pelo menos 4 variáveis ao context', detail: g.ok ? `${keys.length} encontrada(s): ${keys.join(', ')}` : (comp.error || g.error) });
+  out.push({ ok: /{{\s*#if\s+[\w.]+/.test(S.template.handlebars), label: 'Handlebars usa {{#if}}', detail: '' });
+  const ps = ['gabriel', 'renata', 'tati'].map(personaCtx); const hs = ps.map(p => p.ok ? String(p.ctx.headline ?? '') : '');
+  out.push({ ok: ps.every(p => p.ok) && new Set(hs).size === 3 && hs.every(Boolean), label: 'A headline muda para cada segmento (Gabriel, Renata e Tati)', detail: ps.every(p => p.ok) ? hs.map((h, i) => ['Gabriel', 'Renata', 'Tati'][i] + ': “' + h + '”').join(' · ') : 'Serverside com erro.' });
+  const vars = hbsVars(S.template.handlebars); const missing = new Set();
+  ps.forEach(p => { if (p.ok) vars.forEach(v => { if (p.ctx[v] === undefined) missing.add(v); }); });
+  out.push({ ok: ps.every(p => p.ok) && missing.size === 0, label: 'Toda variável usada no Handlebars existe no context', detail: missing.size ? `${missing.size} variável(is) chegando vazia(s). Use o inspetor da aba Template.` : '' });
+  out.push(reportCheck('t8')); return out;
+}
+function cssRules(css) {
+  const clean = css.replace(/\/\*[\s\S]*?\*\//g, ''); const rules = []; const re = /([^{}]+)\{([^{}]*)\}/g; let m;
+  while ((m = re.exec(clean))) { const sel = m[1].trim(); if (sel.startsWith('@')) continue; rules.push({ sel: sel.replace(/^@media[^{]*\{/, '').trim(), body: m[2] }); }
+  return rules;
+}
+function checksT9() {
+  const out = []; const sz = allSitemapZones().map(z => z.name); const tz = S.template.zones.filter(Boolean);
+  const okZ = tz.filter(z => sz.includes(z));
+  out.push({ ok: tz.length >= 3 && okZ.length === tz.length, label: 'O template tem 3 Content Zones e todas existem no sitemap com o mesmo nome', detail: `${okZ.length} de ${tz.length} zona(s) do template encontradas no sitemap.` });
+  const css = S.template.css; const rules = cssRules(css);
+  out.push({ ok: /background(-color)?\s*:/.test(css), label: 'CSS define um fundo (background)', detail: '' });
+  out.push({ ok: /font-(family|size|weight)\s*:/.test(css), label: 'CSS define tipografia (font-family, font-size ou font-weight)', detail: '' });
+  out.push({ ok: rules.some(r => /cta|button|btn/i.test(r.sel) && r.body.trim().length > 0), label: 'CSS estiliza o botão de CTA', detail: '' });
+  out.push({ ok: /@media[^{]*\(\s*max-width|@media[^{]*\(\s*min-width/.test(css), label: 'CSS tem pelo menos 1 media query', detail: '' });
+  const rid = (S.template.handlebars.match(/id\s*=\s*"([\w-]+)"/) || [])[1];
+  const bad = rid ? rules.flatMap(r => r.sel.split(',').map(s => s.trim())).filter(s => s && !s.startsWith('#' + rid)) : ['(sem id raiz)'];
+  out.push({ ok: !!rid && bad.length === 0, label: 'Toda regra de CSS começa pelo ID raiz do template', detail: rid ? (bad.length ? `Sem escopo: ${bad.slice(0, 3).join(', ')}` : `#${rid}`) : 'O Handlebars precisa de um elemento raiz com id.' });
+  out.push(reportCheck('t9')); return out;
+}
+function checksT10() {
+  const out = [];
+  const camps = S.campaigns.filter(c => c.templated && c.status === 'Published' && c.experiences.length >= 3);
+  const good = camps.find(c => c.experiences.every(e => e.zone && e.rule.some(r => r.field === 'segment' && r.op === 'is') && e.rule.some(r => r.field === 'pageType')));
+  out.push({ ok: !!good, label: 'Campanha Published com 3 experiências, cada uma com segmento, zona e pageType', detail: good ? `“${good.name}”` : (camps.length ? 'Falta segmento, zona ou pageType em alguma experiência.' : 'Nenhuma campanha do template publicada com 3 experiências.') });
+  const segOf = { gabriel: 'Geek entusiasta', renata: 'Compra corporativa', tati: 'Presente' }; const res = [];
+  ['gabriel', 'renata', 'tati'].forEach(pk => {
+    const d = decide({ persona: pk, url: '/', device: 'desktop', testMode: false, seed: S.visitor.seed });
+    const hit = d.results.find(r => r.camp.templated && r.pass && r.exp && r.exp.rule.some(x => x.field === 'segment' && x.op === 'is' && x.value === segOf[pk]));
+    res.push([PERSONAS[pk].nome, !!hit]);
+  });
+  out.push({ ok: res.every(r => r[1]), label: 'Na home, cada persona recebe a experiência do próprio segmento', detail: res.map(r => `${r[0]} ${r[1] ? '✓' : '✗'}`).join(' · ') + ' (veja o depurador na aba Site)' });
+  out.push(reportCheck('t10')); return out;
+}
+function checksT11() {
+  const a = S.abtest; const out = [];
+  out.push({ ok: S.global.freqEnabled, label: 'Limite de frequência ligado', detail: S.global.freqEnabled ? `máximo ${S.global.freqMax}` : '' });
+  out.push({ ok: a.enabled && a.controlPct === 50 && !!S.campaigns.find(c => c.id === a.campaignId), label: 'Teste A/B ativo, Controle × Variação em 50/50', detail: `${a.enabled ? 'ativo' : 'desligado'} · ${a.controlPct}/${100 - a.controlPct}` });
+  out.push({ ok: a.n >= 1000, label: 'Amostra planejada de pelo menos 1.000 visitantes por variação', detail: `planejado: ${fmtN(a.n)}` });
+  out.push(reportCheck('t11')); return out;
+}
+const TASKS = [
+  ['t8', 'Tarefa 8', 'Template de banner', 'Aula 4.1', 'Crie o template de banner da NovaTech, com headline que muda conforme o segmento do visitante.', 'Abra o inspetor da aba Template: ele mostra o que o run(context) recebe, incluindo context.user.segments, e o que chega ao navegador. Compare cada variável do Handlebars com o que o Serverside entrega e teste a pré-visualização com cada persona.', checksT8, [['#template', 'Abrir Template']]],
+  ['t9', 'Tarefa 9', 'Template e Content Zone', 'Aula 4.2', 'Estilize o banner da Tarefa 8 e ligue o template a 3 Content Zones do site da NovaTech.', 'Confirme que o seletor existe no pageType e compare os nomes das zonas caractere por caractere. A tabela da aba Sitemap mostra quais nomes o template também conhece.', checksT9, [['#template', 'Template'], ['#sitemap', 'Sitemap']]],
+  ['t10', 'Tarefa 10', 'Campanha por persona', 'Aula 5.1', 'Coloque a campanha da home no ar com uma experiência por persona, usando o template da Tarefa 9.', 'Leia cada regra em voz alta e teste com um perfil de cada segmento no site. Se o título que aparece não é o que você preencheu, veja se o run() do template devolve o mesmo campo.', checksT10, [['#campanhas', 'Campanhas'], ['#site', 'Testar no site']]],
+  ['t11', 'Tarefa 11', 'Teste A/B', 'Aula 5.2', 'Configure um limite de frequência e um teste A/B na campanha da Tarefa 10.', 'Refaça a conta com a conversão de 1,2%: quantas compras cada grupo teria em média? Com o teste ligado, alguns visitantes caem no grupo controle e não veem o banner: isso é esperado.', checksT11, [['#regras', 'Regras globais'], ['#ab', 'Teste A/B']]]
+];
+function viewTasks() {
+  app.innerHTML = `
+  <div class="view-head"><div><h1>Tarefas 8 a 11</h1><p class="lede">Os critérios de aceite se verificam sozinhos enquanto você trabalha. O laboratório começa com o mesmo estado dos arquivos das tarefas. Seu trabalho fica salvo neste navegador; para entregar, copie a entrega e envie pelo canal do curso.</p></div></div>
+  <div class="panel" style="margin-bottom:16px"><div class="panel-b"><div class="row">
+    <label class="label" for="aluno">Seu nome</label><input type="text" id="aluno" data-act="aluno" value="${esc(S.aluno)}" style="max-width:280px">
+    <button class="btn primary" data-act="copy">Copiar entrega</button>
+    <button class="btn" data-act="importopen">Carregar entrega (instrutor)</button>
+    <span style="flex:1"></span>
+    <button class="btn ghost danger ${RT.armed === 'reset' ? 'armed' : ''}" data-act="resetall">${RT.armed === 'reset' ? 'Confirmar: apagar meu trabalho' : 'Começar do zero'}</button>
+  </div><div id="importBox" hidden><textarea class="plain" id="importTxt" placeholder="Cole aqui o JSON da entrega"></textarea><div class="row" style="margin-top:8px"><button class="btn" data-act="importdo">Carregar</button></div></div>
+  <textarea class="plain" id="copyFallback" hidden readonly></textarea></div></div>
+  <div class="tasks" id="taskGrid"></div>`;
+  renderTaskGrid();
+}
+function renderTaskGrid() {
+  const el = document.getElementById('taskGrid'); if (!el) return;
+  el.innerHTML = TASKS.map(([k, n, t, aula, enun, travar, fn, links]) => {
+    const cs = fn(); const done = cs.filter(c => c.ok).length; const all = done === cs.length;
+    return `<section class="panel"><div class="panel-h task-h"><h2>${n} · ${t}</h2><span class="chip info">${aula}</span><span class="chip ${all ? 'ok' : 'draft'}" id="chip_${k}">${all ? 'Aceita' : done + ' de ' + cs.length}</span></div>
+      <div class="panel-b"><p>${esc(enun)}</p><div class="task-links">${links.map(l => `<a href="${l[0]}">${esc(l[1])} →</a>`).join('')}</div>
+      <ul class="checks" id="checks_${k}">${checksHTML(cs)}</ul>
+      <div class="field"><label for="rep_${k}">Relatório</label><textarea class="plain" id="rep_${k}" data-act="report" data-k="${k}" placeholder="O que estava errado, por que quebrava, como corrigiu.">${esc(S.reports[k])}</textarea></div>
+      <p class="small muted"><b>Se travar:</b> ${esc(travar)}</p></div></section>`;
+  }).join('');
+}
+function checksHTML(cs) { return cs.map(c => `<li class="${c.ok ? 'ok' : 'bad'}"><i>${c.ok ? '✓' : '✗'}</i><span>${esc(c.label)}${c.detail ? `<small>${esc(c.detail)}</small>` : ''}</span></li>`).join(''); }
+function refreshChecks(k) {
+  const tk = TASKS.find(t => t[0] === k); if (!tk) return; const cs = tk[6](); const done = cs.filter(c => c.ok).length;
+  const ul = document.getElementById('checks_' + k), ch = document.getElementById('chip_' + k);
+  if (ul) ul.innerHTML = checksHTML(cs);
+  if (ch) { ch.className = 'chip ' + (done === cs.length ? 'ok' : 'draft'); ch.textContent = done === cs.length ? 'Aceita' : done + ' de ' + cs.length; }
+}
+function deliveryJSON() {
+  return JSON.stringify({ laboratorio: 'NovaTech Lab · Módulos 4 e 5', aluno: S.aluno, data: new Date().toISOString(),
+    criterios: Object.fromEntries(TASKS.map(t => [t[1], t[6]().map(c => ({ criterio: c.label, ok: c.ok }))])),
+    estado: { template: S.template, sitemap: S.sitemap, campaigns: S.campaigns, global: S.global, abtest: S.abtest, reports: S.reports } }, null, 2);
+}
+
+/* ---------- Guia ---------- */
+function viewGuide() {
+  app.innerHTML = `<div class="view-head"><div><h1>Guia do laboratório</h1><p class="lede">O que este simulador faz, o que ele não faz e como ele se liga ao MCP real.</p></div></div>
+  <div class="panel"><div class="panel-b guide">
+    <div class="hint">O NovaTech Lab é uma simulação didática feita pela Leoo a partir da documentação pública da Salesforce. Ele reproduz os conceitos dos Módulos 4 e 5, não as telas do Marketing Cloud Personalization. Os nomes de tela e as opções do produto real podem ser diferentes.</div>
+    <h2>Como usar</h2>
+    <ul><li><b>Site:</b> escolha o visitante e navegue. O depurador explica cada campanha passo a passo e o Event Stream mostra page views, impressões, cliques e erros.</li>
+      <li><b>Template:</b> edite as quatro abas. A pré-visualização roda o Clientside de verdade e o inspetor mostra o context que chegou ao navegador.</li>
+      <li><b>Sitemap:</b> declare pageTypes e Content Zones. A tabela mostra quais zonas o template também conhece.</li>
+      <li><b>Campanhas, Regras globais e Teste A/B:</b> monte e publique campanhas, limite frequência, defina prioridades e simule um teste.</li>
+      <li><b>Tarefas:</b> acompanhe os critérios de aceite das Tarefas 8 a 11 e copie a entrega.</li></ul>
+    <h2>O que é simulado</h2>
+    <ul><li>O Serverside aceita um TypeScript simplificado: uma classe com propriedades, <code>@title</code>, <code>@subtitle</code> e <code>run(context)</code>. Tipos são ignorados.</li>
+      <li>O <code>context</code> que o <code>run()</code> recebe traz <code>campaign</code>, <code>experience</code> (com <code>id</code> e <code>name</code>), <code>user.segments</code>, <code>user.attributes</code>, <code>page</code> e <code>device</code>.</li>
+      <li>O context que chega ao Handlebars tem os campos, o que o <code>run()</code> devolveu e <code>campaign</code>, <code>experience</code>, <code>userGroup</code> e <code>contentZone</code> como texto.</li>
+      <li>No Clientside existem <code>SalesforceInteractions.mcis.getContentZoneSelector</code>, <code>DisplayUtils.pageElementLoaded</code>, <code>DisplayUtils.bind/unbind</code> e <code>cashDom</code> com <code>html</code>, <code>append</code>, <code>remove</code>, <code>attr</code> e <code>find</code>. <code>Evergage</code> funciona, mas gera aviso de legado.</li>
+      <li>O CSS é CSS comum. No MCP real, a aba usa SCSS.</li>
+      <li>Os segmentos vêm prontos do Módulo 3 e o tráfego do teste A/B é sorteado.</li></ul>
+    <h2>Para o instrutor</h2>
+    <ul><li>O estado inicial reproduz os arquivos das tarefas, incluindo os problemas que o aluno precisa encontrar. Não os descreva antes da tarefa.</li>
+      <li>“Carregar entrega” na aba Tarefas abre o JSON que o aluno enviou, para revisar o trabalho dele aqui. Isso substitui o trabalho salvo neste navegador.</li></ul>
+    <div><button class="btn" data-act="showintro">Mostrar “Comece por aqui” de novo</button></div>
+  </div></div>`;
+}
+
+/* ================= Eventos ================= */
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; const act = b.dataset.act;
+  const camp = () => S.campaigns.find(c => c.id === RT.selCamp);
+  if (!['campdel', 'resetall', 'restoretab', 'restoresm'].includes(act)) RT.armed = null;
+  switch (act) {
+    case 'device': S.visitor.device = b.dataset.v; save(); viewSite(); break;
+    case 'hideintro': S.ui = Object.assign({}, S.ui, { introHidden: true }); save(); viewSite(); break;
+    case 'showintro': S.ui = Object.assign({}, S.ui, { introHidden: false }); save(); location.hash = '#site'; break;
+    case 'godbg': { const d = document.getElementById('dbgPanel'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; }
+    case 'restoretab': {
+      const btn = document.getElementById('restoreTabBtn');
+      if (RT.armed !== 'tab') { RT.armed = 'tab'; btn.classList.add('armed'); btn.textContent = 'Confirmar: apagar minhas mudanças nesta aba'; break; }
+      RT.armed = null; const k = RT.codeTab;
+      if (k === 'zones') S.template.zones = ['hero_banner', 'home_destaques', 'pdp_promo']; else S.template[k] = txt('starter-' + k);
+      serverCache.src = null; save(); toast('Código inicial restaurado'); viewTemplate(); break; }
+    case 'restoresm': if (RT.armed !== 'sm') { RT.armed = 'sm'; viewSitemap(); } else { RT.armed = null; S.sitemap = txt('starter-sitemap'); smCache.src = null; save(); toast('Sitemap inicial restaurado'); viewSitemap(); } break;
+    case 'reload': loadSite(); break;
+    case 'newvisitor': S.visitor.seed++; save(); logEv('page', 'Novo cookie: o visitante passa a ser outro para o teste A/B.'); loadSite(); break;
+    case 'resetfreq': RT.imp = {}; toast('Contagem de frequência zerada'); loadSite(); break;
+    case 'clearstream': RT.stream = []; document.getElementById('stream').innerHTML = streamHTML(); break;
+    case 'codetab': { const rb = document.getElementById('restoreTabBtn'); if (rb) { rb.classList.remove('armed'); rb.textContent = 'Restaurar o código inicial desta aba'; } } RT.codeTab = b.dataset.v; document.querySelectorAll('.code-tabs button[data-act="codetab"]').forEach(x => x.setAttribute('aria-selected', x.dataset.v === RT.codeTab)); renderCodeArea(); break;
+    case 'zoneadd': S.template.zones.push('nova_zona'); save(); renderCodeArea(); break;
+    case 'zonedel': S.template.zones.splice(Number(b.dataset.i), 1); save(); renderCodeArea(); refreshPreview(); break;
+    case 'campsel': RT.selCamp = b.dataset.id; renderCampList(); renderCampEditor(); break;
+    case 'campadd': { const c = { id: uid('c-'), name: 'Nova campanha', status: 'Draft', priority: S.campaigns.length + 1, templated: true, experiences: [{ id: uid('e-'), name: 'Experiência 1', zone: S.template.zones[0] || '', values: {}, rule: [{ field: 'pageType', op: 'is', value: 'home' }] }] }; S.campaigns.push(c); RT.selCamp = c.id; save(); viewCampaigns(); break; }
+    case 'campdel': if (RT.armed !== b.dataset.id) { RT.armed = b.dataset.id; renderCampEditor(); } else { S.campaigns = S.campaigns.filter(c => c.id !== b.dataset.id); RT.armed = null; RT.selCamp = null; save(); viewCampaigns(); } break;
+    case 'expadd': { const c = camp(); c.experiences.push({ id: uid('e-'), name: 'Experiência ' + (c.experiences.length + 1), zone: S.template.zones[0] || '', values: {}, rule: [{ field: 'segment', op: 'is', value: SEGMENTS[0] }] }); save(); renderCampEditor(); renderCampList(); break; }
+    case 'expdel': { const c = camp(); c.experiences.splice(Number(b.dataset.e), 1); save(); renderCampEditor(); renderCampList(); break; }
+    case 'condadd': { const r = camp().experiences[Number(b.dataset.e)].rule; r.push(r.length ? { join: 'AND', field: 'pageType', op: 'is', value: 'home' } : { field: 'segment', op: 'is', value: SEGMENTS[0] }); save(); renderCampEditor(); break; }
+    case 'conddel': { const r = camp().experiences[Number(b.dataset.e)].rule; r.splice(Number(b.dataset.r), 1); if (r[0]) delete r[0].join; save(); renderCampEditor(); break; }
+    case 'absim': RT.sims.unshift(simOnce(S.abtest.n)); RT.sims = RT.sims.slice(0, 10); renderAbResult(); break;
+    case 'abrepeat': RT.repeat = { n: S.abtest.n, runs: Array.from({ length: 30 }, () => simOnce(S.abtest.n)) }; renderRepeat(); break;
+    case 'copy': { const j = deliveryJSON(); const fb = document.getElementById('copyFallback');
+      const fallback = () => { fb.hidden = false; fb.value = j; fb.focus(); fb.select(); toast('Selecione e copie o texto abaixo'); };
+      try { navigator.clipboard.writeText(j).then(() => toast('Entrega copiada. Cole no canal do curso.'), fallback); } catch (err) { fallback(); } break; }
+    case 'importopen': document.getElementById('importBox').hidden = false; break;
+    case 'importdo': try { const o = JSON.parse(document.getElementById('importTxt').value); const st = o.estado || o; ['template', 'sitemap', 'campaigns', 'global', 'abtest', 'reports'].forEach(k => { if (st[k] !== undefined) S[k] = st[k]; }); if (o.aluno) S.aluno = o.aluno; serverCache.src = null; smCache.src = null; save(); toast('Entrega carregada'); viewTasks(); } catch (err) { toast('Não consegui ler esse JSON. Confira se colou o texto inteiro.'); } break;
+    case 'resetall': if (RT.armed !== 'reset') { RT.armed = 'reset'; viewTasks(); } else { const keep = S.aluno; S = initialState(); S.aluno = keep; RT.armed = null; RT.imp = {}; RT.sims = []; RT.repeat = null; serverCache.src = null; smCache.src = null; save(); toast('Estado inicial restaurado'); viewTasks(); } break;
+  }
+});
+app.addEventListener('change', e => {
+  const t = e.target; const act = t.dataset.act; if (!act) return;
+  const camp = () => S.campaigns.find(c => c.id === RT.selCamp);
+  switch (act) {
+    case 'persona': S.visitor.persona = t.value; save(); renderPersona(); loadSite(); break;
+    case 'page': S.visitor.url = t.value; save(); syncSiteToolbar(); loadSite(); break;
+    case 'testmode': S.visitor.testMode = t.checked; save(); loadSite(); break;
+    case 'pvpersona': S.template.previewPersona = t.value; save(); refreshPreview(); break;
+    case 'zone': { const old = t.dataset.old, nw = t.value.trim(); if (old && nw && old !== nw) { let n = 0; S.campaigns.forEach(c => c.experiences.forEach(e => { if (e.zone === old) { e.zone = nw; n++; } })); t.dataset.old = nw; save(); if (n) toast(`Zona renomeada. ${n} experiência(s) de campanha atualizada(s).`); refreshPreview(); } break; }
+    case 'cfield': { const c = camp(); const k = t.dataset.k; c[k] = k === 'priority' ? Math.max(1, Number(t.value) || 1) : t.value; save(); renderCampList(); if (k !== 'name') renderCampEditor(); break; }
+    case 'efield': { const e2 = camp().experiences[Number(t.dataset.e)]; e2[t.dataset.k] = t.value; save(); break; }
+    case 'rfield': { const r = camp().experiences[Number(t.dataset.e)].rule[Number(t.dataset.r)]; r[t.dataset.k] = t.value; if (t.dataset.k === 'field') { r.value = t.value === 'segment' ? SEGMENTS[0] : t.value === 'device' ? 'desktop' : 'home'; } save(); renderCampEditor(); break; }
+    case 'gfreq': S.global.freqEnabled = t.checked; save(); break;
+    case 'gmax': S.global.freqMax = Math.max(1, Number(t.value) || 1); save(); break;
+    case 'gprio': { const c = S.campaigns.find(x => x.id === t.dataset.id); c.priority = Math.max(1, Number(t.value) || 1); save(); viewGlobal(); break; }
+    case 'abon': S.abtest.enabled = t.checked; save(); break;
+    case 'abcamp': S.abtest.campaignId = t.value; save(); break;
+    case 'abn': S.abtest.n = Math.max(10, Math.round(Number(t.value) || 10)); save(); viewAB(); break;
+    case 'ssmde': renderSS(); break;
+  }
+});
+app.addEventListener('input', e => {
+  const t = e.target; const act = t.dataset.act;
+  if (t.id === 'codeEd') { S.template[RT.codeTab] = t.value; save(); updateConsole(); if (RT.codeTab === 'serverside') { clearTimeout(renderPvFields.t); renderPvFields.t = setTimeout(renderPvFields, 400); } refreshPreview(); return; }
+  if (t.id === 'smEd') { S.sitemap = t.value; save(); clearTimeout(renderSmInfo.t); renderSmInfo.t = setTimeout(renderSmInfo, 300); return; }
+  if (!act) return;
+  const camp = () => S.campaigns.find(c => c.id === RT.selCamp);
+  switch (act) {
+    case 'zone': S.template.zones[Number(t.dataset.i)] = t.value.trim(); save(); break;
+    case 'pvval': S.template.previewValues[t.dataset.k] = t.value; save(); refreshPreview(); break;
+    case 'cfield': if (t.dataset.k === 'name') { camp().name = t.value; save(); renderCampList(); } break;
+    case 'efield': if (t.dataset.k === 'name') { camp().experiences[Number(t.dataset.e)].name = t.value; save(); } break;
+    case 'evalue': camp().experiences[Number(t.dataset.e)].values[t.dataset.k] = t.value; save(); break;
+    case 'abpct': S.abtest.controlPct = Number(t.value); document.getElementById('abPctLbl').textContent = t.value + '%'; document.getElementById('abPctLbl2').textContent = (100 - Number(t.value)) + '%'; save(); break;
+    case 'report': S.reports[t.dataset.k] = t.value; save(); refreshChecks(t.dataset.k); break;
+    case 'aluno': S.aluno = t.value; save(); break;
+  }
+});
+app.addEventListener('keydown', e => {
+  if (e.key === 'Tab' && e.target.classList && e.target.classList.contains('code') && !e.shiftKey) {
+    e.preventDefault(); const t = e.target, s = t.selectionStart, en = t.selectionEnd;
+    t.value = t.value.slice(0, s) + '    ' + t.value.slice(en); t.selectionStart = t.selectionEnd = s + 4; t.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+});
+window.addEventListener('hashchange', setView);
+setView();
+updateNavBadge();
+</script>
+
+</body>
+</html>
